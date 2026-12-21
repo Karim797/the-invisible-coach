@@ -1,9 +1,15 @@
 # The Invisible Coach
 
-Visitors learn one rule, then have to override it. Two players can race on one keyboard, run a four-person cup or compete with their own recorded reactions. A second browser window mirrors the cup for spectators. The review shows all twelve calls, both inputs and the running score.
+A spectator can see who won a point. Can the player see exactly why they lost it?
 
-Kotlin generates balanced cue blocks. The browser scores the first correct race input. In solo and sequential duels, multiple input events cannot count again until the next animation frame. Hiding the tab discards the interrupted attempt and preserves a completed first player’s result. The coach retests a difficult rule with the lanes rearranged.
+## A game for a crowded booth
 
-## Validation
+Players have 45 seconds to match a shape. When SHIFT appears they must select the next shape in the cycle. The simple rule lets a visitor start quickly, while a late switch rewards attention.
 
-Visibility recovery covers solo and sequential duels. Live Race and Ghost Sprint keep their own deadlines. Browser timing includes device latency. Verify physical keyboard and touchscreen behavior. Document your genuine JetBrains workflow before submission.
+## Replay the mistake
+
+After a solo round the replay opens at the first miss, or the first call in a clean round. Each entry reconstructs the cue, expected lane, selected shape, reaction time and points. If a player matched the visible cue during SHIFT, the coach explains that specific mistake. A drill rearranges the lanes. In a sequential duel, the replay remains unavailable during the handoff to player two.
+
+## How it works
+
+Kotlin generates balanced sets for duels. The browser records per-call events in memory. A same-keyboard race and spectator view support booth play. Timings reflect the local device and input hardware. The review explains a recorded response without inferring the player's intent.

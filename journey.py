@@ -1,0 +1,28 @@
+import os
+from playwright.sync_api import sync_playwright
+with sync_playwright() as w:
+ b=w.chromium.launch(executable_path=os.getenv('CHROME_BIN'),args=['--no-sandbox'])
+ for width in [360,768,1366]:
+  p=b.new_page(viewport=dict(width=width,height=900))
+  p.set_default_timeout(4500)
+  p.goto('http://127.0.0.1:8010/')
+  p.wait_for_timeout(350)
+  if os.getenv('CAPTURE_RC12') and width==1366:p.screenshot(path='Studio.png')
+
+  p.clock.install()
+  for mode in ['solo','duel']:
+   p.click('#'+mode);p.click('#start')
+   for i in range(10):
+    p.clock.fast_forward(200)
+    p.evaluate("n=>answer((lanes.indexOf(target)+n)%3)",int(i in [6,8]))
+   p.clock.fast_forward(46000)
+   if mode=='solo':
+    assert p.locator('#marks button').count()==10
+    assert 'Call 7 / 10' in p.inner_text('#frameInfo')
+    p.click('#stepNext');assert 'Call 8 /' in p.inner_text('#frameInfo')
+    p.click('#stepBack')
+    if os.getenv("CAPTURE_RC12"):p.locator('#filmstrip').screenshot(path='Replay12-'+str(width)+'.png')
+   else:assert p.locator('#marks button').count()==0 and not p.is_visible('#filmstrip')
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  print(width,'journey passed')
+  p.close()

@@ -1,10 +1,16 @@
 # The Invisible Coach
 
-## RC11 · Quick start
+## RC12 · Quick start
+
+A spectator can see who won a point. Can the player see exactly why they lost it?
+
+[Submission draft](Devpost.md) · [Demo outline](Recording.md)
+
+![Interactive review](Replay12-1366.png)
 
 Try Learn SHIFT before a timed round. Shape keys now match the arena artwork and the banner clears during play.
 
-![RC11 desktop view](Studio.png)
+![RC12 desktop view](Studio.png)
 
 Older recordings and screenshots below show earlier builds. Record a new live demonstration for submission.
 

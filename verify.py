@@ -1,4 +1,4 @@
-"""Local RC9 checks. Start disposable servers and fail on the first broken check."""
+"""Local RC12 checks. Start disposable servers and fail on the first broken check."""
 import os, sys, time, socket, subprocess as sp
 from pathlib import Path
 from contextlib import ExitStack
@@ -29,4 +29,5 @@ with ExitStack() as stack:
     run('node','test_decks.cjs')
     serve(8010,'-m','http.server','8010','--bind','127.0.0.1')
     for case in ['test_guard','test_review','test_lab','test_race','test_cup','test_browser','ghost_check']:run(py,case+'.py')
+    run(py,'journey.py')
 print('Arena browser checks passed. Test physical devices separately.')

@@ -151,6 +151,24 @@ document.addEventListener('visibilitychange',()=>{
  el('solo').disabled=false;el('duel').disabled=!!first;
  el('board').hidden=false;attempts=[]
 });
+function replayCalls(rows,locked){
+ const box=el('filmstrip'),marks=el('marks');
+ box.hidden=locked;marks.replaceChildren();el('frameInfo').textContent='';
+ if(locked||!rows.length)return;
+ let pick=0;
+ function frame(i){
+  pick=i;
+  const a=rows[i],shift=a.turn==='NEXT',cue=shift?(a.target+2)%3:a.target;
+  const chosen=a.lanes[a.chosen],right=a.lanes.indexOf(a.target);
+  el('frameInfo').textContent='Call '+(i+1)+' / '+rows.length+'   ·   '+a.ms+' ms   ·   '+(a.correct?'+100':'−50')+' pts\n'+(shift?'SHIFT ':'MATCH ')+names[cue]+' → '+names[a.target]+' (lane '+(right+1)+')\nYou picked '+names[chosen]+' in lane '+(a.chosen+1)+'. '+(a.correct?'Correct.':shift&&chosen===cue?'You matched the cue. Move one symbol forward on SHIFT.':'Find the target before choosing a lane.');
+  [...marks.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  const mark=marks.children[i];marks.scrollLeft+=mark.getBoundingClientRect().left-marks.getBoundingClientRect().left-marks.clientWidth/2+22;
+  el('stepBack').disabled=!i;el('stepNext').disabled=i===rows.length-1
+ }
+ rows.forEach((r,i)=>{const b=document.createElement('button');b.textContent=(i+1)+(r.correct?' ✓':' ×');if(!r.correct)b.className='miss';b.onclick=()=>frame(i);marks.append(b)});
+ el('stepBack').onclick=()=>frame(pick-1);el('stepNext').onclick=()=>frame(pick+1);
+ frame(Math.max(0,rows.findIndex(r=>!r.correct)))
+}
 function finishReview(){
  el('board').hidden=false;
  if(!attempts.length)return;
@@ -166,6 +184,7 @@ function finishReview(){
  }
  missed=attempts.filter(a=>!a.correct);
  el('breakdown').textContent=summaries.join('\n')+'\nLongest streak  '+peak;
+ replayCalls(attempts,!!(duel&&!first));
  el('coach').hidden=false;
  // Do not disclose the duel cue sequence for rehearsal before player two plays.
  el('focusLab').hidden=!!(duel&&!first);

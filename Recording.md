@@ -1,10 +1,11 @@
-# Recording plan
+# The Invisible Coach · live recording plan
 
-Aim for 150 seconds. Use your own English narration and live footage. Keep credentials out of the recording.
+0:00–0:18  Show a SHIFT miss, then the matching replay card.
 
-1. Show two players answering the same cue. Let one make a mistake on SHIFT.
-2. Open the match review and inspect that exact point. Show how a second screen follows the cup.
-3. Switch tabs during a sequential duel and demonstrate the interrupted attempt is unranked.
-4. Record an actual development step in an eligible JetBrains tool and verify the generated decks.
+0:18–1:03  Play a solo round. After six correct hits look for SHIFT. Select the displayed symbol once on a SHIFT cue.
 
-Visibility recovery covers solo and sequential duels. Live Race and Ghost Sprint keep their own deadlines. Browser timing includes device latency. Verify physical keyboard and touchscreen behavior. Document your genuine JetBrains workflow before submission.
+1:03–1:40  Open the missed call, compare lanes and retry the rule.
+
+1:40–2:10  Show a live two-player race and the spectator view.
+
+2:10–2:35  Demonstrate the JetBrains tool you actually used and explain the specific change or test you made. Document this in the submission.
