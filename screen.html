@@ -1,0 +1,22 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Invisible Coach · Crowd screen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#192d50,#060c1a);color:white;text-align:center;display:grid;place-items:center;min-height:100vh;font:700 2.3vw system-ui}main{width:94vw}header{color:#baff68;font:700 2vw monospace;letter-spacing:.1em}h1{font-size:min(6vw,10vh);margin:3vh auto;letter-spacing:-.04em}section{display:flex;gap:2vw}article{flex:1;padding:2vh;border-radius:2vw;background:#12253d;color:#86dcff;border-top:.6vw solid}article+article{color:#ffb47c}b{display:block;font:900 min(20vw,39vh)/1 monospace}p{color:#baff68;margin:2vh auto}footer{color:#bed5ed;white-space:pre-wrap;font-family:monospace}body.lost section,body.lost footer{visibility:hidden}
+</style>
+<body class=lost><main><header>INVISIBLE COACH · CROWD SCREEN</header><h1>Waiting for the race</h1><section><article><span></span><b></b></article><article><span></span><b></b></article></section><p>Open this screen from the game tab.</p><footer></footer></main>
+<script>
+const el=q=>document.querySelector(q);
+let timer;
+if(location.hash&&'BroadcastChannel' in window){
+ const feed=new BroadcastChannel('booth-'+location.hash.slice(1));
+ feed.onmessage=({data:s})=>{
+  if(!Array.isArray(s?.seats))return;
+  document.body.classList.remove('lost');
+  el('header').textContent='INVISIBLE COACH  /  '+s.round;
+  el('h1').textContent=s.caption;el('p').textContent=s.detail;el('footer').textContent=s.results;
+  document.querySelectorAll('article').forEach((a,i)=>{a.querySelector('span').textContent='PLAYER '+s.seats[i];a.querySelector('b').textContent=s.points[i]});
+  clearTimeout(timer);timer=setTimeout(()=>{
+   document.body.classList.add('lost');el('h1').textContent='Race feed paused';el('p').textContent='Return to the game tab to reconnect.'
+  },4500)
+ };feed.postMessage('ready')
+}
+</script></body></html>

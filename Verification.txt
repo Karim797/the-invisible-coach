@@ -1,0 +1,28 @@
+RC11 | Selected local results from python verify.py
+Chromium, controlled inputs. No live model, physical device or carrier tests.
+Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
+
+Checking test_decks.cjs
+32 decks / 7680 cues / 1280 balanced six-cue blocks
+Checking test_guard.py
+360 corrupt scores, input bursts, simulated visibility loss and P2 retry passed
+1280 corrupt scores, input bursts, simulated visibility loss and P2 retry passed
+Checking test_review.py
+360 race review and CSV replay passed
+1280 race review and CSV replay passed
+Checking test_lab.py
+360 lab remap, unranked, adaptive rule passed
+1280 lab remap, unranked, adaptive rule passed
+Checking test_race.py
+360 race passed
+1280 race passed
+Checking test_cup.py
+Tie replay, finals, crowd screen and new cup passed 360
+Tie replay, finals, crowd screen and new cup passed 1280
+Checking test_browser.py
+360 passed
+1280 passed
+Checking ghost_check.py
+Ghost replay and timeouts 360 pass
+Ghost replay and timeouts 1280 pass
+Arena browser checks passed. Test physical devices separately.

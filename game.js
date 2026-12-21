@@ -1,0 +1,193 @@
+const el=id=>document.getElementById(id), keys=[...document.querySelectorAll('nav button')];
+const symbols=['●','◆','▲'], names=['Circle','Diamond','Triangle'];
+let end=0,interval,active=false,voice=false,lanes,target,points,hits,misses,errors,turn,record=0;
+try{const value=Number(localStorage.arenaBest);if(Number.isSafeInteger(value)&&value>=0)record=value}catch{}
+function best(){el('best').textContent='BEST '+record}
+best();
+function say(text){
+ if(!voice)return;
+ speechSynthesis.cancel();
+ let u=new SpeechSynthesisUtterance(text);u.rate=1.25;speechSynthesis.speak(u)
+}
+el('sound').onclick=()=>{
+ if(!('speechSynthesis' in window)){el('sound').textContent='Voice unavailable';return}
+ voice=!voice;el('sound').textContent=voice?'Voice on':'Voice off';
+ if(!voice)speechSynthesis.cancel();else say(active?el('cue').textContent:'Coach ready')
+};
+let duel=false,deck=0,first=null,finished=false,times=[],dealtAt;
+function mode(on){
+ if(active)return;
+ el('coach').hidden=true;
+ duel=on;first=null;finished=false;deck=Math.floor(Math.random()*DUELS.length);
+ el('cue').textContent='Find ◆ Diamond';el('tag').textContent='WARM-UP / EXAMPLE';
+ el('result').textContent='Example · Pick lane 2. Tap a lane or press 1, 2 or 3.';
+ el('streak').textContent='';el('clock').textContent='45 s';el('score').textContent='0 PTS';
+ document.querySelector('progress').value=45;
+ keys.forEach((k,i)=>{k.firstChild.textContent=symbols[i];k.removeAttribute('aria-label')});
+ el('solo').setAttribute('aria-pressed',!on);el('duel').setAttribute('aria-pressed',on);
+ el('seat').textContent=on?'P1 / Set '+(deck+1):'';
+ el('start').textContent=on?'Start player 1':'Start round';
+ el('compare').textContent=on?'Both players get the same sequence. Pass the device after 45 seconds.':'';
+}
+el('duel').onclick=()=>mode(true);el('solo').onclick=()=>mode(false);
+let attempts=[],streak=0,peak=0,missed=[],practiceIndex=0;
+let armed=false,armFrame;
+function deal(){
+ // Never let a second event score a cue that hasn't reached a new paint cycle.
+ armed=false;cancelAnimationFrame(armFrame);
+ armFrame=requestAnimationFrame(()=>{if(active){armed=true;dealtAt=performance.now()}});
+ lanes=[0,1,2];
+ for(let i=2;i>0;i--){let j=Math.floor(Math.random()*(i+1));[lanes[i],lanes[j]]=[lanes[j],lanes[i]]}
+ target=Math.floor(Math.random()*3);
+ let reverse=hits>=6&&Math.random()<.4;
+ if(reverse)target=(target+1)%3;
+ turn=reverse?'NEXT':'MATCH';
+ let signal=reverse?(target+2)%3:target;
+ if(duel){
+ const i=((hits+misses)%240)*5;
+ const row=DUELS[deck].slice(i,i+5).split('').map(Number);
+ lanes=row.slice(0,3);signal=row[3];reverse=!!row[4];turn=reverse?'NEXT':'MATCH';target=(signal+row[4])%3
+ }
+ el('tag').textContent=reverse?'SHIFT / ● → ◆ → ▲ → ●':'MATCH / CALL '+(hits+misses+1);
+ el('cue').textContent=(reverse?'Next after ':'Find ')+symbols[signal]+' '+names[signal];
+ keys.forEach((key,i)=>{key.disabled=false;key.firstChild.textContent=symbols[lanes[i]];key.setAttribute('aria-label','Lane '+(i+1)+' '+names[lanes[i]])});
+ say((reverse?'Next after ':'')+names[signal])
+}
+function tick(){
+ let remaining=Math.max(0,(end-performance.now())/1000);
+ document.querySelector('progress').value=remaining;
+ el('clock').textContent=Math.ceil(remaining)+' s';
+ if(remaining||!active)return;
+ active=false;document.body.classList.remove('playing');clearInterval(interval);keys.forEach(k=>k.disabled=true);
+ record=Math.max(record,points);best();try{localStorage.arenaBest=record}catch{}
+ el('tag').textContent='ROUND REPORT / '+hits+' HITS / '+misses+' MISSES';
+ el('cue').textContent=points+' points';
+ el('result').textContent=hits+misses?Math.round(100*hits/(hits+misses))+'% correct. '+(misses?(errors.NEXT>errors.MATCH?'Practise the shift cycle before picking a lane.':'Find the symbol first, then read the lane number.'):'Clean round. Try a faster rhythm.'):'No calls answered.';
+ el('start').hidden=false;el('start').textContent='Play again';say(el('cue').textContent);
+ el('duel').disabled=el('solo').disabled=false;
+ times.sort((a,b)=>a-b);
+ const speed=times.length?Math.round((times[Math.floor((times.length-1)/2)]+times[Math.floor(times.length/2)])/2)+' ms':'—';
+ const summary=points+' pts · '+hits+' hits · '+speed+' median hit time';
+ finishReview();
+ if(!duel){el('compare').textContent=summary;return}
+ if(!first){
+ first={points,summary};el('seat').textContent='P2 / Set '+(deck+1);el('start').textContent='Start player 2';
+ el('compare').textContent='P1   '+summary+'\nPass the device. Player 2 gets the same calls.';el('duel').disabled=true
+ }else{
+ finished=true;el('seat').textContent='Set '+(deck+1)+' complete';
+ el('compare').textContent=(points===first.points?'Draw':points>first.points?'Player 2 wins':'Player 1 wins')+'\nP1   '+first.summary+'\nP2   '+summary;
+ el('start').textContent='New duel'
+ }
+}
+function answer(i){
+ if(!active||!armed||document.hidden)return;
+ tick();if(!active)return;
+ const correct=lanes[i]===target;
+ attempts.push({lanes:[...lanes],target,turn,correct,chosen:i,ms:Math.round(performance.now()-dealtAt)});
+ streak=correct?streak+1:0;peak=Math.max(peak,streak);
+ el('streak').textContent='STREAK  '+streak+'   /   BEST THIS ROUND  '+peak;
+ if(lanes[i]===target){times.push(performance.now()-dealtAt);hits++;points+=100;el('result').textContent='Correct  +100'}
+ else{misses++;errors[turn]++;points-=50;el('result').textContent='Miss  −50  /  Previous answer: '+symbols[target]+' in lane '+(1+lanes.indexOf(target))}
+ el('score').textContent=points+' PTS';deal()
+}
+keys.forEach((k,i)=>k.onclick=()=>answer(i));
+document.addEventListener('keydown',e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[123]$/.test(e.key))answer(Number(e.key)-1)});
+el('start').onclick=()=>{
+ if(active)return;
+ if(finished)mode(true);
+ document.body.classList.add('playing');window.scrollTo(0,0);
+ attempts=[];streak=peak=0;el('streak').textContent='';el('coach').hidden=true;el('board').open=false;el('board').hidden=true;
+ times=[];el('compare').textContent='';el('duel').disabled=el('solo').disabled=true;
+ hits=misses=points=0;errors={NEXT:0,MATCH:0};active=true;end=performance.now()+45000;
+ el('score').textContent='0 PTS';el('result').textContent='After six hits, watch for SHIFT. Choose the next symbol in the cycle.';
+ if(duel)el('result').textContent='Match the symbol. On SHIFT, move one step forward.';
+ el('start').hidden=true;deal();tick();interval=setInterval(tick,80)
+};
+el('reset').onclick=()=>{
+ if(voice)speechSynthesis.cancel();
+ active=false;clearInterval(interval);document.body.classList.remove('playing');
+ keys.forEach(k=>k.disabled=true);
+ el('solo').disabled=el('duel').disabled=false;el('start').hidden=false;el('board').open=false;el('board').hidden=false;
+ attempts=[];missed=[];mode(false);window.scrollTo(0,0);
+}
+
+let board=[],serial=0;
+try{
+ const data=JSON.parse(localStorage.getItem('coach-board-v1'));
+ if(data&&Array.isArray(data.rows)&&data.rows.every(r=>r&&Number.isInteger(r.points)&&Number.isInteger(r.id)&&['Solo','Duel'].includes(r.mode)&&Number.isInteger(r.accuracy)&&r.accuracy>=0&&r.accuracy<=100)&&Number.isSafeInteger(data.serial)){
+ board=data.rows.slice(0,5);serial=data.serial
+ }
+}catch{}
+function paintBoard(){
+ el('ranks').replaceChildren();
+ for(const row of board){
+ const item=document.createElement('li');
+ item.textContent='Round '+row.id+'  ·  '+row.points+' pts  ·  '+row.accuracy+'%  ·  '+row.mode;
+ el('ranks').append(item)
+ }
+ if(!board.length)el('ranks').textContent='Play a round to set the first score.'
+}
+function storeBoard(){
+ try{localStorage.setItem('coach-board-v1',JSON.stringify({rows:board,serial}))}catch{}
+ paintBoard()
+}
+paintBoard();
+el('clear').onclick=()=>{
+ if(!confirm('Clear the leaderboard and high score on this device?'))return;
+ board=[];serial=record=0;try{localStorage.removeItem('arenaBest')}catch{}
+ storeBoard();best()
+};
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden||!active)return;
+ active=armed=false;clearInterval(interval);cancelAnimationFrame(armFrame);
+ if(voice)speechSynthesis.cancel();
+ document.body.classList.remove('playing');keys.forEach(k=>k.disabled=true);
+ el('start').hidden=false;el('start').textContent=duel?'Retry player '+(first?2:1):'Restart round';
+ el('tag').textContent='ROUND INTERRUPTED';el('cue').textContent='Ready when you are';
+ el('result').textContent='The tab was hidden. This attempt did not count.';
+ el('score').textContent='0 PTS';el('streak').textContent='';el('clock').textContent='45 s';
+ document.querySelector('progress').value=45;
+ el('compare').textContent=duel&&first?'P1   '+first.summary+' · Player 2 retries the same set.':'';
+ el('solo').disabled=false;el('duel').disabled=!!first;
+ el('board').hidden=false;attempts=[]
+});
+function finishReview(){
+ el('board').hidden=false;
+ if(!attempts.length)return;
+ board.push({id:++serial,points,accuracy:Math.round(100*hits/attempts.length),mode:duel?'Duel':'Solo'});
+ board.sort((x,y)=>y.points-x.points||y.accuracy-x.accuracy||x.id-y.id);board=board.slice(0,5);storeBoard();
+ const summaries=[];
+ for(const rule of ['MATCH','NEXT']){
+ const subset=attempts.filter(a=>a.turn===rule);
+ if(!subset.length)continue;
+ const right=subset.filter(a=>a.correct);
+ const mean=right.length?'  ·  '+Math.round(right.reduce((sum,a)=>sum+a.ms,0)/right.length)+' ms average hit':'';
+ summaries.push((rule==='NEXT'?'SHIFT':'MATCH')+'   '+right.length+'/'+subset.length+' correct'+mean)
+ }
+ missed=attempts.filter(a=>!a.correct);
+ el('breakdown').textContent=summaries.join('\n')+'\nLongest streak  '+peak;
+ el('coach').hidden=false;
+ // Do not disclose the duel cue sequence for rehearsal before player two plays.
+ el('focusLab').hidden=!!(duel&&!first);
+ el('drill').hidden=!missed.length||(duel&&!first);
+ el('drill').textContent='Retry '+missed.length+' missed '+(missed.length===1?'call':'calls')
+}
+function drawDrill(){
+ const a=missed[practiceIndex],shift=a.turn==='NEXT';
+ const shown=(a.target+(shift?2:0))%3;
+ el('question').textContent=(shift?'Next after ':'Find ')+symbols[shown]+' '+names[shown];
+ el('rule').textContent=(practiceIndex+1)+' / '+missed.length+(shift?'   SHIFT   ● → ◆ → ▲ → ●':'   MATCH   Find the same shape.');
+ el('ready').textContent='You picked lane '+(a.chosen+1)+'. Try again without a timer.';
+ el('train').replaceChildren();
+ a.lanes.forEach((s,i)=>{
+ const key=document.createElement('button');key.textContent=symbols[s];key.setAttribute('aria-label',names[s]+' lane '+(i+1));
+ key.onclick=()=>{
+ if(s!==a.target){el('ready').textContent='Look for '+symbols[a.target]+' '+names[a.target]+'. Try once more.';return}
+ if(++practiceIndex<missed.length){drawDrill();return}
+ el('train').replaceChildren();el('question').textContent='All caught up';el('rule').textContent='Every missed call was solved.';el('ready').textContent='Practice leaves your score unchanged.';el('exit').focus()
+ };
+ el('train').append(key)
+ })
+}
+el('drill').onclick=()=>{practiceIndex=0;drawDrill();el('practice').showModal()};
+el('exit').onclick=()=>el('practice').close();
