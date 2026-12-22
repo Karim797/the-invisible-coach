@@ -86,6 +86,13 @@ if(typeof document!=='undefined')(()=>{
     const a=since.filter((r,j)=>guesses[reversal23+j]===r.lane).length;
     const b=since.filter(r=>r.hit).length;
     $('rule20').textContent=secret22+' From then on ('+since.length+' turns) · You '+a+' / Model '+b+'.';
+    const recovery=fn=>{
+     const j=since.findIndex((r,i)=>i>0&&fn(r,i)&&fn(since[i-1],i-1));
+     return j<0?'none':'turn '+(j+reversal23+1)
+    };
+    const result=document.createElement('p');result.id='streak24';
+    result.textContent='First two correct in a row after the change · You '+recovery((r,i)=>guesses[i+reversal23]===r.lane)+' / Model '+recovery(r=>r.hit);
+    strip.append(result);
     const review=document.createElement('button');
     review.textContent='Review the reversal';
     review.id='turn23';review.onclick=()=>show21(reversal23);

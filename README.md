@@ -1,5 +1,9 @@
 # The Invisible Coach
 
+## Who recovered first?
+
+Play Solo duel. After the reversal, the results show the first turn on which each side finished two correct guesses in a row. A player who scored less overall can still win this comparison. None means no such streak was completed.
+
 ## Who read the reversal first?
 
 Finish Solo duel and select **Review the reversal**. Compare points from the first reversed move through the end of the game, even when the overall winner lost that stretch.
