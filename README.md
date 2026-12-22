@@ -1,6 +1,12 @@
 # The Invisible Coach
 
-## RC12 · Quick start
+## RC13 · Where did the player miss?
+
+Every replay groups attempts by the lane that contained the correct answer. Select a lane to jump to its first mistake or its slowest correct hit. Empty lanes show no percentage. The display stays hidden between duel turns.
+
+![RC13 feature](Feature-1366.png)
+
+## Quick start
 
 A spectator can see who won a point. Can the player see exactly why they lost it?
 

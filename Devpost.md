@@ -2,6 +2,10 @@
 
 A spectator can see who won a point. Can the player see exactly why they lost it?
 
+## Where did the player miss?
+
+Every replay groups attempts by the lane that contained the correct answer. Select a lane to jump to its first mistake or its slowest correct hit. Empty lanes show no percentage. The display stays hidden between duel turns.
+
 ## A game for a crowded booth
 
 Players have 45 seconds to match a shape. When SHIFT appears they must select the next shape in the cycle. The simple rule lets a visitor start quickly, while a late switch rewards attention.

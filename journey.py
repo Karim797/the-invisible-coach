@@ -21,6 +21,14 @@ with sync_playwright() as w:
     assert 'Call 7 / 10' in p.inner_text('#frameInfo')
     p.click('#stepNext');assert 'Call 8 /' in p.inner_text('#frameInfo')
     p.click('#stepBack')
+    assert p.locator('#laneStats button').count()==3
+    for i in range(3):
+     card=p.locator('#laneStats button').nth(i)
+     if card.is_enabled():
+      card.click()
+      assert 'lane '+str(i+1)+')' in p.inner_text('#frameInfo')
+    p.locator('#marks button').nth(6).click()
+    if os.getenv('CAPTURE_RC13'):p.locator('#filmstrip').screenshot(path='Feature-'+str(width)+'.png')
     if os.getenv("CAPTURE_RC12"):p.locator('#filmstrip').screenshot(path='Replay12-'+str(width)+'.png')
    else:assert p.locator('#marks button').count()==0 and not p.is_visible('#filmstrip')
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

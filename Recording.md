@@ -4,7 +4,7 @@
 
 0:18–1:03  Play a solo round. After six correct hits look for SHIFT. Select the displayed symbol once on a SHIFT cue.
 
-1:03–1:40  Open the missed call, compare lanes and retry the rule.
+1:03–1:40  Select a lane with a miss. Show the required shape and the actual choice, then retry the rule with the lanes rearranged.
 
 1:40–2:10  Show a live two-player race and the spectator view.
 

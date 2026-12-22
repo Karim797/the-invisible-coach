@@ -153,7 +153,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 function replayCalls(rows,locked){
  const box=el('filmstrip'),marks=el('marks');
- box.hidden=locked;marks.replaceChildren();el('frameInfo').textContent='';
+ box.hidden=locked;el('laneStats').replaceChildren();marks.replaceChildren();el('frameInfo').textContent='';
  if(locked||!rows.length)return;
  let pick=0;
  function frame(i){
@@ -167,6 +167,16 @@ function replayCalls(rows,locked){
  }
  rows.forEach((r,i)=>{const b=document.createElement('button');b.textContent=(i+1)+(r.correct?' ✓':' ×');if(!r.correct)b.className='miss';b.onclick=()=>frame(i);marks.append(b)});
  el('stepBack').onclick=()=>frame(pick-1);el('stepNext').onclick=()=>frame(pick+1);
+ for(let i=0;i<3;i++){
+  const calls=rows.map((a,j)=>({...a,j})).filter(a=>a.lanes.indexOf(a.target)===i);
+  const good=calls.filter(a=>a.correct),count=calls.length;
+  const btn=document.createElement('button'),rate=count?Math.round(100*good.length/count):0;
+  btn.disabled=!count;
+  btn.innerHTML='Lane '+(i+1)+'<strong>'+(count?rate+'%':'—')+'</strong>'+good.length+' / '+count+' hits<i style="width:'+rate+'%"></i>';
+  const targetCall=calls.find(a=>!a.correct)||good.sort((a,b)=>b.ms-a.ms)[0];
+  btn.onclick=()=>frame(targetCall.j);
+  el('laneStats').append(btn)
+ }
  frame(Math.max(0,rows.findIndex(r=>!r.correct)))
 }
 function finishReview(){
