@@ -19,6 +19,11 @@ with sync_playwright() as w:
   delta=[(b-a)%3 for a,b in zip(history,history[1:])]
   assert len(history)==12 and set(delta)=={1,2} and sum(a!=b for a,b in zip(delta,delta[1:]))==1
   assert 'Direction reversed' in p.inner_text('#rule20')
+  p.click('#turn23')
+  flip=next(i for i in range(2,12) if delta[i-1]!=delta[0])
+  assert 'Turn '+str(flip+1)+' ·' in p.inner_text('#reveal20')
+  assert 'You '+str(history[flip:].count(1))+' /' in p.inner_text('#rule20')
+  assert p.locator('#reader20').evaluate('d=>d.scrollWidth<=d.clientWidth')
   assert 'You '+str(history.count(1))+' ' in p.inner_text('#count20')
   p.click('#again20')
   assert p.is_visible('#solo22')

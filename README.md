@@ -1,5 +1,9 @@
 # The Invisible Coach
 
+## Who read the reversal first?
+
+Finish Solo duel and select **Review the reversal**. Compare points from the first reversed move through the end of the game, even when the overall winner lost that stretch.
+
 ## Play against the model on your own
 
 Open **Can you outsmart the coach?** and press **Solo duel** before your first move. Predict the next lane from the moves revealed so far. The generated player reverses direction once. Neither the player nor the predictor gets the reversal time in advance. Review who adapted on the next turn.

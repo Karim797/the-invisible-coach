@@ -1,4 +1,4 @@
-RC22 | Local verification · verify.py
+RC23 | Local verification · verify.py
 Chromium, controlled inputs. No live model, physical device or carrier tests.
 Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
 

@@ -41,13 +41,14 @@ if(typeof document!=='undefined')(()=>{
   });
   [...$('turns20').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  }
- let secret22='';
+ let reversal23=0,secret22='';
  const solo=$('solo22');
  solo.onclick=()=>{
   if(rows.length||rival)return;
   // Generate the opponent separately. Forecasts receive completed moves only.
   const step=Math.random()<0.5?1:2,offset=Math.floor(Math.random()*3);
   const flip=5+Math.floor(Math.random()*4);
+  reversal23=flip;
   secret22='Direction reversed on move '+(flip+1)+'.';
   let lane=offset;
   for(let i=0;i<12;i++){
@@ -80,6 +81,16 @@ if(typeof document!=='undefined')(()=>{
   if(i===12){
    $('title20').textContent=human===model?'A draw.':human>model?'You beat the model.':'The model wins.';
    $('rule20').textContent=(secret22||'Same moves, same history.')+' Select any turn to compare guesses.';
+   if(secret22){
+    const since=rows.slice(reversal23);
+    const a=since.filter((r,j)=>guesses[reversal23+j]===r.lane).length;
+    const b=since.filter(r=>r.hit).length;
+    $('rule20').textContent=secret22+' From then on ('+since.length+' turns) · You '+a+' / Model '+b+'.';
+    const review=document.createElement('button');
+    review.textContent='Review the reversal';
+    review.id='turn23';review.onclick=()=>show21(reversal23);
+    strip.append(review)
+   }
    $('again20').hidden=false;keys.forEach(b=>b.disabled=true);
    $('again20').focus()
   }
