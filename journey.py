@@ -14,6 +14,21 @@ with sync_playwright() as w:
   assert 'FINAL' in p.inner_text('#lock20')
   assert p.locator('#turns20 .caught').count()>=11
   assert p.evaluate("document.querySelector('#reader20').scrollWidth<=document.querySelector('#reader20').clientWidth")
+  p.click('#pass21')
+  assert p.is_hidden('#result20') and not p.locator('#turns20 button').count()
+  p.keyboard.press('1');p.click('#begin21')
+  for i in range(12):
+   assert p.locator('#rival21 span').count()==i
+   p.keyboard.press('1')
+  assert 'You 12' in p.inner_text('#count20')
+  p.click('#turns20 button:first-child')
+  assert 'Turn 1 · Actual lane 1' in p.inner_text('#reveal20')
+  p.click('#again20')
+  for k in '123123113322':p.keyboard.press(k)
+  p.click('#pass21');p.click('#begin21')
+  for k in '123123123322':p.keyboard.press(k)
+  assert 'You 11' in p.inner_text('#count20')
+  if os.getenv('CAPTURE_RC21'):p.locator('#reader20').screenshot(path='Edge-'+str(width)+'.png')
   p.click('#again20')
   for k in '12312312':p.keyboard.press(k)
   assert p.locator('#turns20 button').count()==8

@@ -1,5 +1,9 @@
 # The Invisible Coach
 
+## Can a friend beat the same model?
+
+Have a friend look away while you play twelve moves. Choose **Pass to a friend** after turn twelve. They predict each move with only earlier moves revealed. Compare both scores and tap a turn to see who spotted a pattern break. This is a local honor-system game.
+
 Can a machine learn your next move before you make it? A visitor has twelve turns to escape eight predictions. Each guess is made from the previous moves. The reveal shows what the opponent saw.
 
 ## Outsmart the coach

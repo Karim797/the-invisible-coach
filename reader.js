@@ -41,7 +41,62 @@ if(typeof document!=='undefined')(()=>{
   });
   [...$('turns20').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  }
+ let rival=false,guesses=[];
+ const pass=$('pass21'),strip=$('rival21');
+ function reset21(){
+  rival=false;guesses=[];pass.hidden=strip.hidden=true;strip.replaceChildren();
+  $('lanes20').hidden=$('result20').hidden=false
+ }
+ function score21(){
+  const i=guesses.length;
+  const human=guesses.filter((x,j)=>x===rows[j].lane).length;
+  const model=rows.slice(0,i).filter(r=>r.hit).length;
+  $('count20').textContent='You '+human+'   /   Model '+model+'   ·   '+i+' of 12';
+  $('lock20').textContent=i===12?'RESULT · SAME 12 MOVES':'PREDICT MOVE '+(i+1)+' / 12';
+  strip.replaceChildren();
+  if(!i)strip.textContent='No history yet. Take a guess.';
+  for(const r of rows.slice(0,i)){
+   const chip=document.createElement('span');chip.textContent=String(r.lane+1);strip.append(chip)
+  }
+  if(i===12){
+   $('title20').textContent=human===model?'A draw.':human>model?'You beat the model.':'The model wins.';
+   $('rule20').textContent='Both predicted the same moves. Select a turn to compare guesses.';
+   $('again20').hidden=false;keys.forEach(b=>b.disabled=true);
+   $('again20').focus()
+  }
+ }
+ pass.onclick=()=>{
+  if(rows.length!==12||rival)return;
+  rival=true;ready=false;guesses=[];pending=null;
+  pass.hidden=$('again20').hidden=$('result20').hidden=$('lanes20').hidden=true;
+  $('turns20').replaceChildren();$('count20').textContent='';$('lock20').textContent='PRIVATE HANDOFF';
+  $('title20').textContent='Pass the device';
+  $('rule20').textContent='Player 2 should not watch the first round. Guess the original player’s next lane. Each correct guess scores one point.';
+  const begin=document.createElement('button');begin.id='begin21';begin.textContent='Player 2 ready →';
+  strip.replaceChildren(begin);strip.hidden=false;begin.focus();
+  begin.onclick=()=>{
+   $('title20').textContent='Read your rival';
+   $('rule20').textContent='Past moves appear below. Predict the next one.';
+   $('lanes20').hidden=false;keys.forEach(k=>k.disabled=false);
+   score21();ready=true;keys[0].focus()
+  }
+ };
+ function show21(i){
+  const r=rows[i];
+  $('result20').hidden=false;
+  $('reveal20').textContent='Turn '+(i+1)+' · Actual lane '+(r.lane+1);
+  $('explain20').textContent='Your guess '+(guesses[i]+1)+' · Model guess '+(r.forecast.pick+1);
+  $('bars20').replaceChildren();
+  [...$('turns20').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ }
  function move(lane){
+  if(rival){
+   if(!ready||!dlg.open||document.hidden||guesses.length===12)return;
+   const i=guesses.length;guesses.push(lane);
+   const b=document.createElement('button');b.textContent=String(i+1);
+   b.className=lane===rows[i].lane?'pass':'caught';b.onclick=()=>show21(i);
+   $('turns20').append(b);score21();show21(i);return
+  }
   if(!ready||!dlg.open||!pending||document.hidden)return;
   ready=false;
   const hit=pending.pick===lane;
@@ -52,6 +107,7 @@ if(typeof document!=='undefined')(()=>{
   b.setAttribute('aria-label','Turn '+(i+1)+(hit?' caught':' escaped'));b.onclick=()=>paint(i);
   $('turns20').append(b);paint(i);
   if(rows.length===12){
+   pass.hidden=false;
    $('lock20').textContent='FINAL / SELECT ANY TURN';
    $('title20').textContent=score>=8?'You slipped through.':'The model caught you.';
    $('rule20').textContent='Replay a turn to see the prediction made before your move.';
@@ -60,6 +116,7 @@ if(typeof document!=='undefined')(()=>{
   lock()
  }
  function start(){
+  reset21();
   rows=[];$('turns20').replaceChildren();$('bars20').replaceChildren();
   $('again20').hidden=true;$('title20').textContent='Outsmart the coach';
   $('rule20').textContent='Pick any lane. Escape 8 times in 12 turns. The model locks its guess before each pick.';
@@ -72,5 +129,5 @@ if(typeof document!=='undefined')(()=>{
  if(/^[123]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();move(+e.key-1)}};
  $('open20').onclick=()=>{if(!active){dlg.showModal();start()}};
  $('again20').onclick=start;$('leave20').onclick=()=>dlg.close();
- dlg.onclose=()=>{rows=[];ready=false;pending=null}
+ dlg.onclose=()=>{reset21();rows=[];ready=false;pending=null}
 })();
