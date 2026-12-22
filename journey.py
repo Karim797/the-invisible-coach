@@ -18,6 +18,12 @@ with sync_playwright() as w:
    p.clock.fast_forward(46000)
    if mode=='solo':
     assert p.locator('#marks button').count()==10
+    assert '10 CALLS' in p.inner_text('#coach19')
+    if os.getenv('CAPTURE_RC19'):p.locator('#coach19').screenshot(path='Intelligence-'+str(width)+'.png')
+    weak=p.evaluate('coach19(attempts)[0].weak.i')
+    p.click('#focusLab')
+    assert p.evaluate("()=>{const cue=document.querySelector('#labCue').textContent;const shape=symbols.findIndex(s=>cue.includes(s));return [...document.querySelectorAll('#labKeys span')].findIndex(s=>s.textContent===symbols[(shape+Number(cue.startsWith('Next')))%3])}")==weak
+    p.keyboard.press('Escape')
     assert 'Call 7 / 10' in p.inner_text('#frameInfo')
     p.click('#stepNext');assert 'Call 8 /' in p.inner_text('#frameInfo')
     p.click('#stepBack')

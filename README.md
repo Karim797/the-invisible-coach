@@ -1,6 +1,14 @@
 # The Invisible Coach
 
-## RC18 · One decision, three layouts
+## RC19 · Which rule needs practice?
+
+One miss in two SHIFT calls and one miss in eight MATCH calls deserve different drills. The coach considers how many attempts it saw, shows the evidence and opens practice on the lane that needs attention.
+
+For each observed rule the posterior mean error estimate is (misses + 1) / (attempts + 2), using a Beta(1,1) prior. The highest estimate gets practice priority, with more observations breaking ties. The first target is placed in the highest-ranked missed lane. Clean rounds remain practice opportunities. Estimates describe this round only. Tests cover 5,150 combinations of sample size and miss count.
+
+![Decision example](Intelligence-360.png)
+
+## One decision, three layouts
 
 Pick a missed call in the replay and play it again. The original layout comes first. The next two move the same target through the other lanes. See which picks followed the shape and which returned to the old lane.
 

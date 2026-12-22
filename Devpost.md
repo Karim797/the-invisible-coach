@@ -2,6 +2,11 @@
 
 A spectator can see who won a point. Can the player see exactly why they lost it?
 
+## Which rule needs practice?
+
+One miss in two SHIFT calls and one miss in eight MATCH calls deserve different drills. The coach considers how many attempts it saw, shows the evidence and opens practice on the lane that needs attention.
+
+
 ## One decision, three layouts
 
 Pick a missed call in the replay and play it again. The original layout comes first. The next two move the same target through the other lanes. See which picks followed the shape and which returned to the old lane.

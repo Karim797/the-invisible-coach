@@ -241,6 +241,7 @@ function finishReview(){
  el('coach').hidden=false;
  // Do not disclose the duel cue sequence for rehearsal before player two plays.
  el('focusLab').hidden=!!(duel&&!first);
+ describe19(duel&&!first?[]:attempts);
  el('drill').hidden=!missed.length||(duel&&!first);
  el('drill').textContent='Retry '+missed.length+' missed '+(missed.length===1?'call':'calls')
 }
