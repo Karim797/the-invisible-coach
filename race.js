@@ -15,7 +15,20 @@ document.addEventListener('keydown',e=>{
  const n='ASDJKL'.indexOf(/^Key[ASDJKL]$/.test(e.code)?e.code.slice(3):e.key.toUpperCase());
  if(n>=0&&e.key.length===1)hit(Math.floor(n/3),n%3)
 })
+function retireMatch(){
+ if(!by('start').hidden)return;
+ clearTimeout(between);clearInterval(timer);open=false;
+ clearReview();scores=[0,0];times=[[],[]];round=0;
+ players.forEach((panel,i)=>{setKeys(i,true);panel.querySelector('strong').textContent='0';panel.querySelector('p').textContent='Waiting for restart'});
+ by('trail').textContent='';by('summary').textContent='';document.querySelector('progress').value=0;
+ by('cue').textContent='Match interrupted';by('status').textContent='No result recorded';
+ by('interrupted15').hidden=false;
+ by('resetInfo15').textContent='This tab was hidden. The unfinished match was discarded.'+(cup?' Completed matches are safe. Replay '+rounds[winners.length]+' with players '+seats.join(' and ')+'.':' Restart when both players are ready.');
+ by('start').hidden=false;by('start').textContent='Restart match';publish()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)retireMatch()});
 function hit(i,j){
+ if(document.hidden)return retireMatch();
  if(!open||locked[i])return;
  const ms=performance.now()-started;
  if(ms>=4000)return settle(-1);
@@ -58,6 +71,8 @@ function deal(){
 }
 by('start').onclick=()=>{
  if(by('start').hidden)return;
+ if(document.hidden)return;
+ by('interrupted15').hidden=true;
  clearReview();nextMatch();by('start').hidden=true;scores=[0,0];times=[[],[]];round=0;
  board=DUELS[Math.floor(Math.random()*DUELS.length)];
  players.forEach((panel,i)=>{panel.querySelector('strong').textContent=0;panel.querySelector('p').textContent=letters[i].split('').join(' / ')});

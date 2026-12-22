@@ -12,6 +12,12 @@ with sync_playwright() as pw:
   wall.wait_for_selector('body:not(.lost)')
   for r in range(4):
    p.click('#start');p.clock.fast_forward(1200)
+   if r==2:
+    p.evaluate("Object.defineProperty(document,'hidden',{get:()=>window.offscreen});window.offscreen=true;document.dispatchEvent(new Event('visibilitychange'))")
+    p.clock.fast_forward(60000)
+    assert 'Semi 2' in p.inner_text('#resetInfo15') and '3 and 4' in p.inner_text('#resetInfo15')
+    assert p.evaluate("winners.join(',')")=='1'
+    p.evaluate("window.offscreen=false");p.click('#start');p.clock.fast_forward(1200)
    for i in range(12):
     j=p.evaluate("""()=>{const q=document.querySelector('h1').innerText,s='●◆▲',n=[...s].findIndex(c=>q.includes(c));return [...document.querySelectorAll('article:first-child b')].findIndex(b=>b.textContent===s[(n+Number(q.includes('SHIFT')))%3])}""")
     assert j>=0

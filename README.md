@@ -1,6 +1,12 @@
 # The Invisible Coach
 
-## RC14 · Where the duel turned
+## RC15 · Protect a booth tournament
+
+If the race tab becomes hidden, the unfinished match is discarded. The host can restart it with a fresh draw. Completed cup matches and the next pair of players stay in memory while the tab remains open.
+
+![RC15 example](Final-360.png)
+
+## Where the duel turned
 
 After both players finish, review each shared cue where their results differed. Both choices and response times appear together in the review. Extra calls count toward the final scores and are listed separately. Screenshots show automated play with simulated timing.
 

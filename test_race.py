@@ -20,4 +20,10 @@ with sync_playwright() as pw:
   assert 'Player 2 wins'==p.inner_text('#cue')
   p.click('#start');p.clock.fast_forward(1300);p.clock.fast_forward(4200)
   assert 'No point' in p.inner_text('#status')
-  print(w,'race passed');p.close()
+  p.evaluate("Object.defineProperty(document,'hidden',{get:()=>window.offscreen});window.offscreen=true;document.dispatchEvent(new Event('visibilitychange'))")
+  p.clock.fast_forward(60000)
+  assert p.is_visible('#interrupted15') and p.inner_text('#trail')==''
+  if os.getenv('CAPTURE_RC15'):p.locator('#interrupted15').screenshot(path='Final-'+str(w)+'.png')
+  p.evaluate("window.offscreen=false");p.click('#start');p.clock.fast_forward(1200)
+  assert 'CALL 1 / 12' in p.inner_text('#status')
+  print(w,'race and interrupted replay passed');p.close()

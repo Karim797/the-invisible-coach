@@ -1,4 +1,4 @@
-RC14 | Local verification · python verify.py
+RC15 | Local verification · verify.py plus isolated reruns after parallel browser stalls
 Chromium, controlled inputs. No live model, physical device or carrier tests.
 Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
 
@@ -14,8 +14,8 @@ Checking test_lab.py
 360 lab remap, unranked, adaptive rule passed
 1280 lab remap, unranked, adaptive rule passed
 Checking test_race.py
-360 race passed
-1280 race passed
+360 race and interrupted replay passed
+1280 race and interrupted replay passed
 Checking test_cup.py
 Tie replay, finals, crowd screen and new cup passed 360
 Tie replay, finals, crowd screen and new cup passed 1280
@@ -25,8 +25,7 @@ Checking test_browser.py
 Checking ghost_check.py
 Ghost replay and timeouts 360 pass
 Ghost replay and timeouts 1280 pass
-Checking journey.py
+Checking journey
 360 journey passed
 768 journey passed
 1366 journey passed
-Arena browser checks passed. Test physical devices separately.

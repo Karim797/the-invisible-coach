@@ -10,7 +10,9 @@ header span{color:#bcff83}#cue{letter-spacing:-.05em}article button{touch-action
 <div id=round>LIVE RACE</div><div hidden id=cupInfo></div><h1 id=cue>One cue. Two players.</h1><p id=rules>First correct answer wins the point. One attempt each per cue. Best score after 12 calls wins. On SHIFT pick the next shape. <span style="white-space:nowrap;color:#91dcff">● → ◆ → ▲ → ●</span></p>
 <p id=status role=status>Use one keyboard or tap your own side.</p><progress max=4000 value=4000></progress>
 <section><article><span>PLAYER 1</span><strong>0</strong><p>A / S / D</p><nav></nav></article><article><span>PLAYER 2</span><strong>0</strong><p>J / K / L</p><nav></nav></article></section>
-<div id=trail aria-label="Point winners"></div><button id=start>Start race</button><p id=summary></p><button id=inspect hidden>Review all 12 calls ↗</button>
+<div id=trail aria-label="Point winners"></div><div id=interrupted15 hidden role=status><small>FAIR PLAY &nbsp; / &nbsp; MATCH INTERRUPTED</small><h2>Both players get a fresh start</h2><p id=resetInfo15></p></div>
+<style>#interrupted15{border:1px solid #748bea;text-align:left;padding:18px;background:linear-gradient(120deg,#212553,#14213a);border-radius:18px;margin:14px 0}#interrupted15 small{color:#a8e5ff;font:700 12px monospace}#interrupted15 h2{margin:10px 0;color:#fff;font:700 24px/1.1 system-ui}#interrupted15 p{color:#d4e6f8;font:15px/1.4 system-ui;margin:0}</style>
+<button id=start>Start race</button><p id=summary></p><button id=inspect hidden>Review all 12 calls ↗</button>
 <dialog id=review aria-labelledby=revCue><small id=revScore></small><h2 id=revCue></h2>
 <div id=moments></div><p id=revAnswer role=status></p><div id=revRows></div>
 <p id=revInfo>Choose a call or use ← and →. Times are browser input times. A point closes the cue for both players.</p>

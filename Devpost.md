@@ -2,6 +2,10 @@
 
 A spectator can see who won a point. Can the player see exactly why they lost it?
 
+## Protect a booth tournament
+
+If the race tab becomes hidden, the unfinished match is discarded. The host can restart it with a fresh draw. Completed cup matches and the next pair of players stay in memory while the tab remains open.
+
 ## Where the duel turned
 
 After both players finish, review each shared cue where their results differed. Both choices and response times appear together in the review. Extra calls count toward the final scores and are listed separately. Screenshots show automated play with simulated timing.
