@@ -1,6 +1,14 @@
 # The Invisible Coach
 
-## RC17 · Take the booth results with you
+## RC18 · One decision, three layouts
+
+Pick a missed call in the replay and play it again. The original layout comes first. The next two move the same target through the other lanes. See which picks followed the shape and which returned to the old lane.
+
+[Design, evidence and limits](Design.md)
+
+![Example](Flagship-360.png)
+
+## Take the booth results with you
 
 After a round, open the leaderboard and export the five highest ranked results as CSV. Each row records the round, game mode, points and accuracy. Ties go to higher accuracy, then the earlier round.
 

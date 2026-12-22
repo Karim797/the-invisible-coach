@@ -28,6 +28,21 @@ with sync_playwright() as w:
       card.click()
       assert 'lane '+str(i+1)+')' in p.inner_text('#frameInfo')
     p.locator('#marks button').nth(6).click()
+    frozen=p.evaluate("JSON.stringify([board,attempts,points])")
+    p.click('#remix18')
+    lanes_seen=[]
+    for j in range(3):
+     labels=p.locator('#keys18 button').all_text_contents()
+     target=p.evaluate('symbols[attempts[6].target]')
+     lane=next(k for k,x in enumerate(labels) if target in x)
+     lanes_seen.append(lane)
+     p.clock.fast_forward(220)
+     p.keyboard.press(str(1+(lane+(j==1))%3))
+     if j<2:p.click('#advance18')
+    assert len(set(lanes_seen))==3 and '2 / 3' in p.inner_text('#title18')
+    assert p.evaluate("JSON.stringify([board,attempts,points])")==frozen
+    if os.getenv('CAPTURE_RC18'):p.locator('#rematch18').screenshot(path='Flagship-'+str(width)+'.png')
+    p.click('#leave18')
     if os.getenv('CAPTURE_RC13'):p.locator('#filmstrip').screenshot(path='Feature-'+str(width)+'.png')
     if os.getenv("CAPTURE_RC12"):p.locator('#filmstrip').screenshot(path='Replay12-'+str(width)+'.png')
    else:assert p.locator('#marks button').count()==0 and not p.is_visible('#filmstrip')

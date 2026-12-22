@@ -201,6 +201,7 @@ function replayCalls(rows,locked){
  function frame(i){
   pick=i;
   const a=rows[i],shift=a.turn==='NEXT',cue=shift?(a.target+2)%3:a.target;
+  el('remix18').onclick=()=>rematch18(a,i);
   const chosen=a.lanes[a.chosen],right=a.lanes.indexOf(a.target);
   el('frameInfo').textContent='Call '+(i+1)+' / '+rows.length+'   ·   '+a.ms+' ms   ·   '+(a.correct?'+100':'−50')+' pts\n'+(shift?'SHIFT ':'MATCH ')+names[cue]+' → '+names[a.target]+' (lane '+(right+1)+')\nYou picked '+names[chosen]+' in lane '+(a.chosen+1)+'. '+(a.correct?'Correct.':shift&&chosen===cue?'You matched the cue. Move one symbol forward on SHIFT.':'Find the target before choosing a lane.');
   [...marks.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
@@ -262,3 +263,63 @@ function drawDrill(){
 }
 el('drill').onclick=()=>{practiceIndex=0;drawDrill();el('practice').showModal()};
 el('exit').onclick=()=>el('practice').close();
+
+// Replay one observed decision. Each lane is the correct answer exactly once.
+function rematch18(a,index){
+ if(active)return;
+ const modal=el('rematch18'),buttons=[...el('keys18').children],next=el('advance18');
+ const shift=a.turn==='NEXT',cue=shift?(a.target+2)%3:a.target;
+ const copy=[...a.lanes],order=Math.random()<.5?[0,1,2]:[0,2,1];
+ const results=[];
+ let layout,start,locked=true;
+ el('source18').textContent='CALL '+(index+1)+'  /  '+(a.correct?'HIT':'MISS')+' · '+a.ms+' ms';
+ const report=el('report18');
+ function add(text){
+  const item=document.createElement('div');item.textContent=text;report.append(item)
+ }
+ function paint(){
+  el('meter18').replaceChildren();
+  for(let i=0;i<3;i++){
+   const part=document.createElement('span');
+   if(results[i])part.style.background=results[i].ok?'#c6ff73':'#ff8c93';
+   el('meter18').append(part)
+  }
+ }
+ function draw(){
+  const n=results.length,offset=order[n];
+  layout=copy.map((_,k)=>copy[(k+offset)%3]);
+  el('title18').textContent=n?'New layout · '+(n+1)+' / 3':'Original layout · 1 / 3';
+  el('task18').textContent=(shift?'SHIFT · Next after ':'MATCH · Find ')+symbols[cue]+' '+names[cue];
+  report.textContent='Same rule. Choose a lane with 1, 2 or 3.';
+  next.hidden=true;paint();
+  buttons.forEach((b,j)=>{
+   b.disabled=false;b.className='';b.textContent=symbols[layout[j]];
+   const t=document.createElement('strong');t.textContent='Lane '+(j+1);b.append(t);
+   b.setAttribute('aria-label',t.textContent+' '+names[layout[j]]);
+   b.onclick=()=>choose(j)
+  });
+  buttons[0].focus({preventScroll:true});locked=false;start=performance.now()
+ }
+ function choose(j){
+  if(locked||!modal.open||document.hidden)return;
+  locked=true;
+  const ms=Math.round(performance.now()-start),k=layout.indexOf(a.target),ok=k===j;
+  results.push({ok,ms,k,j});
+  paint();buttons.forEach((b,i)=>{b.disabled=true;b.className=i===k?'good':i===j?'bad':''});
+  report.replaceChildren();
+  add((ok?'Hit':'Miss')+' · '+names[cue]+(shift?' → ':' = ')+names[a.target]+' · Lane '+(k+1));
+  if(results.length<3){next.hidden=false;next.focus();return}
+  el('title18').textContent=results.filter(r=>r.ok).length+' / 3 correct';
+  const moved=results.slice(1).filter(r=>r.ok).length;
+  el('task18').textContent=moved+' of 2 on changed layouts. Practice only.';
+  results.forEach((r,i)=>add((i?'Remix '+i:'Original')+' · '+(r.ok?'Hit':'Miss')+' · '+r.ms+' ms · Pick '+(r.j+1)+' / target '+(r.k+1)));
+  add(moved===2?'Try a new cue to test the rule again.':results.slice(1).some(r=>!r.ok&&r.j===copy.indexOf(a.target))?'You picked the old target lane. Follow the shape when it moves.':'Check the rule first, then locate the shape.');
+  el('leave18').focus()
+ }
+ modal.onkeydown=e=>{e.stopPropagation();if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[123]$/.test(e.key)){e.preventDefault();choose(+e.key-1)}};
+ modal.onclose=()=>document.removeEventListener('visibilitychange',pause);
+ function pause(){if(document.hidden)modal.close()}
+ document.addEventListener('visibilitychange',pause);
+ next.onclick=draw;el('leave18').onclick=()=>modal.close();
+ modal.showModal();draw()
+}
