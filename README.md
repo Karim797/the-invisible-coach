@@ -1,6 +1,12 @@
 # The Invisible Coach
 
-## RC16 · See the mistake before the retest
+## RC17 · Take the booth results with you
+
+After a round, open the leaderboard and export the five highest ranked results as CSV. Each row records the round, game mode, points and accuracy. Ties go to higher accuracy, then the earlier round.
+
+![RC17 example](Display-360.png)
+
+## See the mistake before the retest
 
 In Learn SHIFT, pick the displayed shape on purpose. Compare your lane with the target. The coach distinguishes matching the cue from skipping past the target. The feedback clears before the next cue.
 

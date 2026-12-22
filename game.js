@@ -145,11 +145,22 @@ el('reset').onclick=()=>{
 let board=[],serial=0;
 try{
  const data=JSON.parse(localStorage.getItem('coach-board-v1'));
- if(data&&Array.isArray(data.rows)&&data.rows.every(r=>r&&Number.isInteger(r.points)&&Number.isInteger(r.id)&&['Solo','Duel'].includes(r.mode)&&Number.isInteger(r.accuracy)&&r.accuracy>=0&&r.accuracy<=100)&&Number.isSafeInteger(data.serial)){
- board=data.rows.slice(0,5);serial=data.serial
+ if(data&&Array.isArray(data.rows)&&data.rows.every(r=>r&&Number.isSafeInteger(r.points)&&r.points%50===0&&Number.isSafeInteger(r.id)&&r.id>0&&r.id<=data.serial&&['Solo','Duel'].includes(r.mode)&&Number.isInteger(r.accuracy)&&r.accuracy>=0&&r.accuracy<=100)&&Number.isSafeInteger(data.serial)&&data.serial>=0&&data.serial<Number.MAX_SAFE_INTEGER&&data.rows.length<=5&&new Set(data.rows.map(r=>r.id)).size===data.rows.length){
+ board=data.rows.sort((x,y)=>y.points-x.points||y.accuracy-x.accuracy||x.id-y.id);serial=data.serial
  }
 }catch{}
+let localOnly17=false;
+el('csv17').onclick=()=>{
+ if(!board.length)return;
+ const rows=board.map((r,i)=>[i+1,r.id,r.mode,r.points,r.accuracy].join(','));
+ const a=document.createElement('a');
+ a.download='booth-top-five.csv';
+ a.href=URL.createObjectURL(new Blob([['rank,round,mode,points,accuracy_percent',...rows].join('\r\n')],{type:'text/csv'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
 function paintBoard(){
+ el('csv17').disabled=!board.length;
+ el('booth17').textContent=localOnly17?'Storage unavailable. Changes may be lost on reload.':'Ties use accuracy, then the earlier round.';
  el('ranks').replaceChildren();
  for(const row of board){
  const item=document.createElement('li');
@@ -159,7 +170,7 @@ function paintBoard(){
  if(!board.length)el('ranks').textContent='Play a round to set the first score.'
 }
 function storeBoard(){
- try{localStorage.setItem('coach-board-v1',JSON.stringify({rows:board,serial}))}catch{}
+ try{localStorage.setItem('coach-board-v1',JSON.stringify({rows:board,serial}));localOnly17=false}catch{localOnly17=true}
  paintBoard()
 }
 paintBoard();

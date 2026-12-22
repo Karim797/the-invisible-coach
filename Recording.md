@@ -6,6 +6,6 @@
 
 1:03–1:40  Select a lane with a miss. Show the required shape and the actual choice, then retry the rule with the lanes rearranged.
 
-1:40–2:10  In the second semifinal, switch tabs and return. Show the completed first semifinal and restart the interrupted match. Keep the host tab open.
+1:40–2:10  In the second semifinal, switch tabs and return. Show the completed first semifinal and restart the interrupted match. Keep the host tab open. Show the separate solo and duel leaderboard export before clearing booth scores.
 
 2:10–2:35  Demonstrate the JetBrains tool you actually used and explain the specific change or test you made. Document this in the submission.
