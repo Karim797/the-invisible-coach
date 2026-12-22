@@ -15,9 +15,39 @@ el('sound').onclick=()=>{
  if(!voice)speechSynthesis.cancel();else say(active?el('cue').textContent:'Coach ready')
 };
 let duel=false,deck=0,first=null,finished=false,times=[],dealtAt;
+function duelReport(a,b){
+ const equal=Math.min(a.length,b.length),changes=[];
+ let left=0,right=0;
+ for(let i=0;i<equal;i++){
+  if(a[i].correct===b[i].correct)continue;
+  changes.push(i);
+  if(a[i].correct)left++;else right++
+ }
+ const box=el('versus'),choice=el('duelChoice'),info=el('matchDetail');
+ box.hidden=false;choice.replaceChildren();info.textContent='';
+ el('duelLead').textContent=equal?changes.length+' different outcomes in '+equal+' shared calls':'No shared calls';
+ const bar=el('duelBar');bar.replaceChildren();
+ for(const [n,color] of [[left,'#79e4ff'],[equal-left-right,'#7178ae'],[right,'#d0ff71']]){
+  if(!n)continue;
+  const cell=document.createElement('div');cell.style.flex=n;cell.style.background=color;bar.append(cell)
+ }
+ el('duelStats').textContent='P1 only '+left+'   ·   Same outcome '+(equal-left-right)+'   ·   P2 only '+right+'\nExtra calls scored separately — P1 '+(a.length-equal)+' / P2 '+(b.length-equal);
+ for(const i of changes){
+  const btn=document.createElement('button');
+  btn.textContent='Call '+(i+1);
+  btn.onclick=()=>{
+   for(const key of choice.children)key.setAttribute('aria-pressed',String(key===btn));
+   const answer=(p,r)=>'P'+p+' picked '+names[r.lanes[r.chosen]]+' · '+r.ms+' ms · '+(r.correct?'+100':'−50');
+   info.textContent='Call '+(i+1)+' · '+(a[i].turn==='NEXT'?'SHIFT':'MATCH')+' · Target '+names[a[i].target]+'\n'+answer(1,a[i])+'\n'+answer(2,b[i])
+  };
+  choice.append(btn)
+ }
+ choice.firstChild?.click()
+}
 function mode(on){
  if(active)return;
  el('coach').hidden=true;
+ el('versus').hidden=true;el('duelChoice').replaceChildren();el('matchDetail').textContent='';
  duel=on;first=null;finished=false;deck=Math.floor(Math.random()*DUELS.length);
  el('cue').textContent='Find ◆ Diamond';el('tag').textContent='WARM-UP / EXAMPLE';
  el('result').textContent='Example · Pick lane 2. Tap a lane or press 1, 2 or 3.';
@@ -71,11 +101,12 @@ function tick(){
  finishReview();
  if(!duel){el('compare').textContent=summary;return}
  if(!first){
- first={points,summary};el('seat').textContent='P2 / Set '+(deck+1);el('start').textContent='Start player 2';
+ first={points,summary,rows:attempts.slice()};el('seat').textContent='P2 / Set '+(deck+1);el('start').textContent='Start player 2';
  el('compare').textContent='P1   '+summary+'\nPass the device. Player 2 gets the same calls.';el('duel').disabled=true
  }else{
  finished=true;el('seat').textContent='Set '+(deck+1)+' complete';
  el('compare').textContent=(points===first.points?'Draw':points>first.points?'Player 2 wins':'Player 1 wins')+'\nP1   '+first.summary+'\nP2   '+summary;
+ duelReport(first.rows,attempts);
  el('start').textContent='New duel'
  }
 }

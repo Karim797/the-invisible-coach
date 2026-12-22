@@ -1,4 +1,4 @@
-RC13 | Local results incl. separate runs of remaining scripts after parallel run stalled for Cloud9 and Cognizant
+RC14 | Local verification · python verify.py
 Chromium, controlled inputs. No live model, physical device or carrier tests.
 Additional interface check at 360, 768 and 1366 CSS pixels. No horizontal page overflow.
 
@@ -22,9 +22,11 @@ Tie replay, finals, crowd screen and new cup passed 1280
 Checking test_browser.py
 360 passed
 1280 passed
-Checking ghost_check.py (remaining checks passed separately)
+Checking ghost_check.py
 Ghost replay and timeouts 360 pass
 Ghost replay and timeouts 1280 pass
+Checking journey.py
 360 journey passed
 768 journey passed
 1366 journey passed
+Arena browser checks passed. Test physical devices separately.

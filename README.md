@@ -1,6 +1,12 @@
 # The Invisible Coach
 
-## RC13 · Where did the player miss?
+## RC14 · Where the duel turned
+
+After both players finish, review each shared cue where their results differed. Both choices and response times appear together in the review. Extra calls count toward the final scores and are listed separately. Screenshots show automated play with simulated timing.
+
+![RC14 review](Focus-360.png)
+
+## Where did the player miss?
 
 Every replay groups attempts by the lane that contained the correct answer. Select a lane to jump to its first mistake or its slowest correct hit. Empty lanes show no percentage. The display stays hidden between duel turns.
 
