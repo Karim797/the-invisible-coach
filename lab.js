@@ -21,6 +21,7 @@ function launchLab(history){
  let rows=base,i=0,locked=false,correct=0,firstHits=0;
  el('labWhy').textContent=same.length?label+' · '+same.filter(a=>!a.correct).length+' misses in '+same.length+' attempts. Focus on this rule.':'SHIFT · Practice before the clock starts.';
  const draw=()=>{
+  el('review16').hidden=true;
   const v=rows[i];locked=false;
   el('labStep').textContent=(rows===base?'01 / CHECK':'02 / NEW LANES')+'   ·   '+(i+1)+' / 6';
   el('labCue').textContent=(shift?'Next after ':'Find ')+symbols[v.signal]+' '+names[v.signal];
@@ -39,6 +40,11 @@ function launchLab(history){
   if(hit)correct++;
   buttons.forEach((b,n)=>{b.disabled=true;b.className=n===k?'right':n===j?'wrong':''});
   el('labNote').textContent=(hit?'Correct. ':'Miss. ')+names[v.signal]+(shift?' → ':' = ')+names[v.target]+' in lane '+(k+1)+'.';
+  const review=el('review16');
+  review.hidden=false;review.classList.toggle('miss',!hit);
+  el('pick16').textContent=symbols[v.lanes[j]]+' Lane '+(j+1);
+  el('goal16').textContent=symbols[v.target]+' Lane '+(k+1);
+  if(!hit)el('labNote').textContent+=!shift?' Match the cue exactly.':v.lanes[j]===v.signal?' You matched the cue. Move one step forward.':' You skipped the target. Move just one step.';
   const end=++i===6;
   el('labNext').hidden=false;
   el('labNext').textContent=end?(rows===base?'Switch lanes · retest':'Compare results'):'Next cue →';
@@ -51,6 +57,7 @@ function launchLab(history){
   if(rows===base){
    firstHits=correct;correct=0;i=0;rows=next;el('labWhy').textContent='First pass · '+firstHits+'/6. Same targets, different lanes.';return draw()
   }
+  el('review16').hidden=true;
   el('labStep').textContent='COACH REPORT  /  '+label;
   el('labCue').textContent=firstHits+'/6  →  '+correct+'/6';
   el('labWhy').textContent='First pass   /   Rearranged lanes';

@@ -1,6 +1,6 @@
 # The Invisible Coach · live recording plan
 
-0:00–0:18  Show a SHIFT miss, then the matching replay card.
+0:00–0:18  Open Learn SHIFT. Pick the cue itself. Show the two lanes and the advice to move one step forward.
 
 0:18–1:03  Play a solo round. After six correct hits look for SHIFT. Select the displayed symbol once on a SHIFT cue.
 

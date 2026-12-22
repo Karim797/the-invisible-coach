@@ -1,6 +1,12 @@
 # The Invisible Coach
 
-## RC15 · Protect a booth tournament
+## RC16 · See the mistake before the retest
+
+In Learn SHIFT, pick the displayed shape on purpose. Compare your lane with the target. The coach distinguishes matching the cue from skipping past the target. The feedback clears before the next cue.
+
+![RC16 example](Spotlight-360.png)
+
+## Protect a booth tournament
 
 If the race tab becomes hidden, the unfinished match is discarded. The host can restart it with a fresh draw. Completed cup matches and the next pair of players stay in memory while the tab remains open.
 
