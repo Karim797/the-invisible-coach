@@ -1,6 +1,6 @@
 # The Invisible Coach · live recording plan
 
-0:00–0:18  Open on the pass screen. Let a second player guess the same hidden sequence. Reveal a turn where the guesses differed.
+0:00–0:18  Start Solo duel and predict twelve lanes. Show the reversal and tap that turn to compare guesses.
 
 0:18–1:03  Play a solo round. After six correct hits look for SHIFT. Select the displayed symbol once on a SHIFT cue.
 

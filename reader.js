@@ -41,9 +41,28 @@ if(typeof document!=='undefined')(()=>{
   });
   [...$('turns20').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
  }
+ let secret22='';
+ const solo=$('solo22');
+ solo.onclick=()=>{
+  if(rows.length||rival)return;
+  // Generate the opponent separately. Forecasts receive completed moves only.
+  const step=Math.random()<0.5?1:2,offset=Math.floor(Math.random()*3);
+  const flip=5+Math.floor(Math.random()*4);
+  secret22='Direction reversed on move '+(flip+1)+'.';
+  let lane=offset;
+  for(let i=0;i<12;i++){
+   const forecast=forecast20(rows.map(r=>r.lane));
+   if(i)lane=(lane+(i<flip?step:3-step))%3;
+   rows.push({lane,forecast,hit:forecast.pick===lane})
+  }
+  pass.hidden=false;pass.click();$('begin21').click();
+  $('title20').textContent='Beat the model';
+  $('rule20').textContent='Guess the next lane. The pattern reverses once. Both guesses score against the same 12 moves.'
+ };
  let rival=false,guesses=[];
  const pass=$('pass21'),strip=$('rival21');
  function reset21(){
+  secret22='';solo.hidden=false;
   rival=false;guesses=[];pass.hidden=strip.hidden=true;strip.replaceChildren();
   $('lanes20').hidden=$('result20').hidden=false
  }
@@ -60,14 +79,14 @@ if(typeof document!=='undefined')(()=>{
   }
   if(i===12){
    $('title20').textContent=human===model?'A draw.':human>model?'You beat the model.':'The model wins.';
-   $('rule20').textContent='Both predicted the same moves. Select a turn to compare guesses.';
+   $('rule20').textContent=(secret22||'Same moves, same history.')+' Select any turn to compare guesses.';
    $('again20').hidden=false;keys.forEach(b=>b.disabled=true);
    $('again20').focus()
   }
  }
  pass.onclick=()=>{
   if(rows.length!==12||rival)return;
-  rival=true;ready=false;guesses=[];pending=null;
+  solo.hidden=true;rival=true;ready=false;guesses=[];pending=null;
   pass.hidden=$('again20').hidden=$('result20').hidden=$('lanes20').hidden=true;
   $('turns20').replaceChildren();$('count20').textContent='';$('lock20').textContent='PRIVATE HANDOFF';
   $('title20').textContent='Pass the device';
@@ -86,6 +105,8 @@ if(typeof document!=='undefined')(()=>{
   $('result20').hidden=false;
   $('reveal20').textContent='Turn '+(i+1)+' · Actual lane '+(r.lane+1);
   $('explain20').textContent='Your guess '+(guesses[i]+1)+' · Model guess '+(r.forecast.pick+1);
+  const diff=Number(guesses[i]===r.lane)-Number(r.hit);
+  $('explain20').textContent+=diff===1?' · Your point':diff===-1?' · Model point':' · Even';
   $('bars20').replaceChildren();
   [...$('turns20').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  }
@@ -98,7 +119,7 @@ if(typeof document!=='undefined')(()=>{
    $('turns20').append(b);score21();show21(i);return
   }
   if(!ready||!dlg.open||!pending||document.hidden)return;
-  ready=false;
+  ready=false;solo.hidden=true;
   const hit=pending.pick===lane;
   rows.push({lane,hit,forecast:pending});pending=null;
   const i=rows.length-1,score=rows.filter(r=>!r.hit).length;

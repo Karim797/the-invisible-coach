@@ -10,6 +10,18 @@ with sync_playwright() as w:
   if os.getenv('CAPTURE_RC12') and width==1366:p.screenshot(path='Studio.png')
 
   p.click('#open20')
+  p.click('#solo22')
+  assert not p.locator('#rival21 span').count()
+  for i in range(12):
+   assert 'Direction reversed' not in p.inner_text('#reader20')
+   p.keyboard.press('1')
+  history=[int(s) for s in p.locator('#rival21 span').all_text_contents()]
+  delta=[(b-a)%3 for a,b in zip(history,history[1:])]
+  assert len(history)==12 and set(delta)=={1,2} and sum(a!=b for a,b in zip(delta,delta[1:]))==1
+  assert 'Direction reversed' in p.inner_text('#rule20')
+  assert 'You '+str(history.count(1))+' ' in p.inner_text('#count20')
+  p.click('#again20')
+  assert p.is_visible('#solo22')
   for i in range(12):p.keyboard.press('1')
   assert 'FINAL' in p.inner_text('#lock20')
   assert p.locator('#turns20 .caught').count()>=11
