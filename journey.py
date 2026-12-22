@@ -9,6 +9,18 @@ with sync_playwright() as w:
   p.wait_for_timeout(350)
   if os.getenv('CAPTURE_RC12') and width==1366:p.screenshot(path='Studio.png')
 
+  p.click('#open20')
+  for i in range(12):p.keyboard.press('1')
+  assert 'FINAL' in p.inner_text('#lock20')
+  assert p.locator('#turns20 .caught').count()>=11
+  assert p.evaluate("document.querySelector('#reader20').scrollWidth<=document.querySelector('#reader20').clientWidth")
+  p.click('#again20')
+  for k in '12312312':p.keyboard.press(k)
+  assert p.locator('#turns20 button').count()==8
+  p.click('#turns20 button:nth-child(3)')
+  assert 'Turn 3' in p.inner_text('#reveal20')
+  if os.getenv('CAPTURE_RC20'):p.locator('#reader20').screenshot(path='Demo20-'+str(width)+'.png')
+  p.keyboard.press('Escape')
   p.clock.install()
   for mode in ['solo','duel']:
    p.click('#'+mode);p.click('#start')

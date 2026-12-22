@@ -11,7 +11,7 @@ function coach19(history){
   });
   const weak=lanes.filter(r=>r.m>0).sort((a,b)=>(b.m+1)/(b.n+2)-(a.m+1)/(a.n+2)||b.n-a.n)[0];
   return {turn,n,matched,weak,m:misses.length,risk:n?(misses.length+1)/(n+2):-1}
- }).sort((a,b)=>b.risk-a.risk||b.n-a.n)
+ }).sort((a,b)=>Number(b.m>0)-Number(a.m>0)||b.risk-a.risk||b.n-a.n)
 }
 function focusRule(history){return coach19(history)[0].turn}
 function describe19(history){

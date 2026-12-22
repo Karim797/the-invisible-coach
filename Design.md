@@ -6,7 +6,7 @@ Pick a missed call in the replay and play it again. The original layout comes fi
 
 One miss in two SHIFT calls and one miss in eight MATCH calls deserve different drills. The coach considers how many attempts it saw, shows the evidence and opens practice on the lane that needs attention.
 
-For each observed rule the posterior mean error estimate is (misses + 1) / (attempts + 2), using a Beta(1,1) prior. The highest estimate gets practice priority, with more observations breaking ties. The first target is placed in the highest-ranked missed lane. Clean rounds remain practice opportunities. Estimates describe this round only. Tests cover 5,150 combinations of sample size and miss count.
+For each observed rule the posterior mean error estimate is (misses + 1) / (attempts + 2), using a Beta(1,1) prior. The highest estimate among rules with observed misses gets practice priority, with more observations breaking ties. The first target is placed in the highest-ranked missed lane. Clean rounds remain practice opportunities. Estimates describe this round only. Tests cover 5,150 combinations of sample size and miss count.
 
 ## Design choice
 

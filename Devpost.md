@@ -1,6 +1,10 @@
 # The Invisible Coach
 
-A spectator can see who won a point. Can the player see exactly why they lost it?
+Can a machine learn your next move before you make it? A visitor has twelve turns to escape eight predictions. Each guess is made from the previous moves. The reveal shows what the opponent saw.
+
+## Outsmart the coach
+
+Open **Can you outsmart the coach?** Play 1, 2, 3 twice. Change the pattern. Select an earlier turn to inspect its model weights. Finish twelve turns and start a fresh match. The solo reaction arena and local tournament are separate modes.
 
 ## Which rule needs practice?
 

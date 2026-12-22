@@ -9,3 +9,4 @@ for(let n=1;n<=100;n++)for(let misses=0;misses<=n;misses++){
 }
 assert.equal(c.focusRule([row('NEXT',false),...Array.from({length:10},(_,i)=>row('MATCH',i>=8))]),'MATCH')
 console.log(cases,'coach estimates and sparse data checks passed')
+assert.equal(c.focusRule([row('NEXT',true),row('MATCH',false),...Array.from({length:8},()=>row('MATCH',true))]),'MATCH')
