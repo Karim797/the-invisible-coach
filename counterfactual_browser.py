@@ -17,7 +17,12 @@ with sync_playwright() as w:
   assert score==p.inner_text('#count20')
   p.click('#bestEdit26');assert score==p.inner_text('#count20')
   assert p.locator('#reader20').evaluate('d=>d.scrollWidth<=d.clientWidth')
-  p.click('#again20');assert p.is_hidden('#rewrite26')
+  p.click('#train28')
+  assert p.is_hidden('#rewrite26') and p.is_hidden('#solo22')
+  for key in '123123123123':p.keyboard.press(key)
+  assert p.locator('#trace28 [data-hit=yes]').count()>=11
+  assert p.is_hidden('#train28') and p.locator('#turns20 button').count()==12
+  p.click('#again20');assert p.is_hidden('#rewrite26') and p.is_hidden('#shadow28')
   p.select_option('#speed27','900')
   p.click('#scan27')
   p.wait_for_selector('#lanes20 button:nth-child(2).scanning27')

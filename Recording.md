@@ -1,6 +1,6 @@
 # The Invisible Coach · live recording plan
 
-0:00–0:10  Show one finger on Space. “Can I beat a prediction model with one button?” Capture the lane highlight moving, a selection and the immediate forecast reveal. Cut to the real match result, then show the rewind.
+0:00–0:10  Start with the first match complete. “I taught it my habit. Now watch me break it.” Repeat 1–2–3, then reverse direction. Keep the two catch counts and color trace visible. Use the recorded score.
 
 0:10–0:18  Cut to the separately recorded twelve-move Solo duel; show the adaptive predictor’s reversal, actual score, and comparison with the original predictor.
 

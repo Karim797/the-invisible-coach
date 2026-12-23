@@ -1,5 +1,13 @@
 # The Invisible Coach
 
+## Can your last match beat you?
+
+Choose **Can you outsmart the coach?** and finish twelve moves. Select **Face your own pattern**. The second round compares a model fitted to your first match with the live coach on identical moves. The pink squares mark catches by your first match. The live coach still determines the score.
+
+[Evaluation and limitations](Evaluation.md)
+
+![Local demonstration](Field-Preview.png)
+
 ## Play twelve moves with one button
 
 Open the prediction challenge and choose **One-button play**. A highlight scans the lanes every 0.9, 1.6 or 3 seconds. Tap the same large button or press Space whenever your lane lights up. The prediction stays locked. Stop scanning to return to direct picks.

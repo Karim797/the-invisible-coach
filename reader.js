@@ -74,8 +74,20 @@ function bestEdit26(lanes,rolls){
  }
  return best
 }
+// A frozen first-order transition model. No transition across the match boundary.
+function shadow28(training,previous,roll){
+ if(training.length!==12||training.some(x=>![0,1,2].includes(x))||
+    ![undefined,0,1,2].includes(previous)||!(roll>=0&&roll<1))throw Error('Invalid match');
+ const counts=[1,1,1];
+ for(let i=0;i<training.length;i++){
+  if(previous===undefined||(i>0&&training[i-1]===previous))counts[training[i]]++
+ }
+ const total=counts.reduce((a,b)=>a+b),top=Math.max(...counts);
+ const tied=[0,1,2].filter(i=>counts[i]===top);
+ return {pick:tied[Math.floor(roll*tied.length)],weights:counts.map(v=>v/total),samples:total-3}
+}
 if(typeof module!=='undefined'){
- module.exports=forecast20;
+ module.exports=forecast20;module.exports.shadow28=shadow28;
  module.exports.replay26=replay26;
  module.exports.counterfactual26=counterfactual26;
  module.exports.bestEdit26=bestEdit26;
@@ -110,8 +122,46 @@ if(typeof document!=='undefined')(()=>{
   if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)pick.click()}
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop27()});
+ let training=null,challenger=null;
+ function showShadow(){
+  const panel=$('shadow28'),trace=$('trace28');
+  panel.hidden=false;trace.replaceChildren();
+  const hits=rows.filter(r=>r.shadow?.pick===r.lane).length;
+  const base=rows.filter(r=>r.hit).length;
+  $('train28').hidden=!!training;
+  $('title28').textContent=training?'Your pattern '+hits+' · Live coach '+base:'Can you break your own pattern?';
+  for(let i=0;i<12;i++){
+   const s=document.createElement('span'),r=rows[i];
+   s.textContent=r?String(1+r.lane):'·';
+   if(r){
+    const hit=training?r.shadow.pick===r.lane:r.hit;
+    s.dataset.hit=hit?'yes':'no';
+    s.title='Turn '+(i+1)+' · lane '+(r.lane+1)+(hit?' · caught':' · escaped')
+   }
+   trace.append(s)
+  }
+  if(training){
+   const last=rows.at(-1);
+   $('insight28').textContent=(last?'Last prediction · lane '+(last.shadow.pick+1)+' from '+last.shadow.samples+' prior examples. ':'')+
+     'Pink marks catches by your frozen first match. Both models predict before you move. Escapes score against the live coach.'
+  }else{
+   const pairs=Array(9).fill(0);
+   rows.slice(1).forEach((r,i)=>pairs[rows[i].lane*3+r.lane]++);
+   const k=pairs.indexOf(Math.max(...pairs));
+   $('insight28').textContent='Most frequent move · '+(1+Math.floor(k/3))+' → '+(1+k%3)+' ('+pairs[k]+' of 11). Pink marks catches. Race a model trained on these moves. Stored only until you exit or reset.'
+  }
+ }
+ $('train28').onclick=()=>{
+  if(training||rows.length!==12||rival)return;
+  const recorded=rows.map(r=>r.lane);
+  start(recorded);solo.hidden=true;
+  $('title20').textContent='Break your pattern';
+  $('rule20').textContent='Two predictions lock before each pick. Can your first match predict your next one?';
+  showShadow();dlg.scrollTop=0
+ };
  function lock(){
   pendingRoll=Math.random();
+  challenger=training?shadow28(training,rows.at(-1)?.lane,pendingRoll):null;
   pending=forecast20(rows.map(r=>r.lane),()=>pendingRoll);
   $('lock20').textContent='LOCKED  /  '+String(rows.length+1).padStart(2,'0')+' OF 12';
   ready=true
@@ -151,6 +201,7 @@ if(typeof document!=='undefined')(()=>{
  let rival=false,guesses=[];
  const pass=$('pass21'),strip=$('rival21');
  function reset21(){
+  training=challenger=null;$('shadow28').hidden=true;$('trace28').replaceChildren();$('insight28').textContent='';
   stop27();$('access27').hidden=false;
   secret22='';solo.hidden=false;
   $('model25').hidden=$('review25').hidden=true;
@@ -204,7 +255,8 @@ if(typeof document!=='undefined')(()=>{
  pass.onclick=()=>{
   if(rows.length!==12||rival)return;
   $('rewrite26').hidden=true;$('rewrite26').open=false;
-  stop27();$('access27').hidden=true;
+  stop27();$('access27').hidden=true;$('shadow28').hidden=true;
+  $('trace28').replaceChildren();$('insight28').textContent='';training=challenger=null;
   solo.hidden=true;rival=true;ready=false;guesses=[];pending=null;
   pass.hidden=$('again20').hidden=$('result20').hidden=$('lanes20').hidden=true;
   $('turns20').replaceChildren();$('count20').textContent='';$('lock20').textContent='PRIVATE HANDOFF';
@@ -250,7 +302,8 @@ if(typeof document!=='undefined')(()=>{
   if(!ready||!dlg.open||!pending||document.hidden)return;
   ready=false;solo.hidden=true;
   const hit=pending.pick===lane;
-  rows.push({lane,hit,forecast:pending,roll:pendingRoll});pending=null;
+  rows.push({lane,hit,forecast:pending,roll:pendingRoll,shadow:challenger});
+  if(training||rows.length===12)showShadow();pending=null;
   const i=rows.length-1,score=rows.filter(r=>!r.hit).length;
   $('count20').textContent=score+' escapes · '+(rows.length-score)+' caught';
   const b=document.createElement('button');b.textContent=String(i+1);b.className=hit?'caught':'pass';
@@ -262,7 +315,7 @@ if(typeof document!=='undefined')(()=>{
    $('lock20').textContent='FINAL / SELECT ANY TURN';
    $('title20').textContent=score>=8?'You slipped through.':'The model caught you.';
    $('rule20').textContent='Replay a turn to see the prediction made before your move.';
-   keys.forEach(k=>k.disabled=true);$('again20').hidden=false;setupRewrite26();$('again20').focus();return
+   keys.forEach(k=>k.disabled=true);$('again20').hidden=false;setupRewrite26();(training?$('again20'):$('train28')).focus({preventScroll:true});dlg.scrollTop=0;return
   }
   lock()
  }
@@ -298,8 +351,8 @@ if(typeof document!=='undefined')(()=>{
   };
   $('bestEdit26').click()
  }
- function start(){
-  reset21();
+ function start(saved=null){
+  reset21();training=saved;
   rows=[];$('turns20').replaceChildren();$('bars20').replaceChildren();
   $('again20').hidden=true;$('title20').textContent='Outsmart the coach';
   $('rule20').textContent='Pick any lane. Escape 8 times in 12 turns. The model locks its guess before each pick.';
@@ -311,6 +364,6 @@ if(typeof document!=='undefined')(()=>{
  dlg.onkeydown=e=>{e.stopPropagation();if(e.target.matches('select,input'))return;if(e.repeat){e.preventDefault();return}
  if(/^[123]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();move(+e.key-1)}};
  $('open20').onclick=()=>{if(!active){dlg.showModal();start()}};
- $('again20').onclick=start;$('leave20').onclick=()=>dlg.close();
+ $('again20').onclick=()=>start();$('leave20').onclick=()=>dlg.close();
  dlg.onclose=()=>{reset21();rows=[];ready=false;pending=null}
 })();
