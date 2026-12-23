@@ -99,7 +99,10 @@ if(typeof document!=='undefined')(()=>{
     strip.append(review)
    }
    $('again20').hidden=false;keys.forEach(b=>b.disabled=true);
-   $('again20').focus()
+   // Reveal the score first on short screens, keeping keyboard focus visible.
+   $('title20').tabIndex=-1;
+   $('title20').focus({preventScroll:true});
+   dlg.scrollTop=0
   }
  }
  pass.onclick=()=>{

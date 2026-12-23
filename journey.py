@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.getenv('CHROME_BIN'),args=['--no-sandbox'])
  for width in [360,768,1366]:
-  p=b.new_page(viewport=dict(width=width,height=900))
+  p=b.new_page(viewport=dict(width=width,height=600 if width==360 else 900))
   p.set_default_timeout(4500)
   p.goto('http://127.0.0.1:8010/')
   p.wait_for_timeout(350)
@@ -19,6 +19,8 @@ with sync_playwright() as w:
   delta=[(b-a)%3 for a,b in zip(history,history[1:])]
   assert len(history)==12 and set(delta)=={1,2} and sum(a!=b for a,b in zip(delta,delta[1:]))==1
   assert 'Direction reversed' in p.inner_text('#rule20')
+  for selector in ['#title20','#count20']:
+   assert p.locator(selector).evaluate('e=>{const r=e.getBoundingClientRect(), d=e.closest("dialog").getBoundingClientRect();return r.top>=d.top && r.bottom<=d.bottom}')
   assert 'You none' in p.inner_text('#streak24')
   assert p.locator('#reader20').evaluate('d=>d.scrollWidth<=d.clientWidth')
   p.click('#turn23')
