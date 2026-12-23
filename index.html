@@ -78,10 +78,12 @@
 </dialog>
 <dialog id=reader20 aria-labelledby=title20>
 <div id=top20><small id=lock20></small><button id=leave20 aria-label="Exit challenge">×</button></div>
-<h2 id=title20></h2><p id=rule20></p><button id=solo22>Solo duel · predict a hidden pattern</button><strong id=count20></strong>
+<h2 id=title20></h2><p id=rule20></p><button id=solo22>Solo duel · beat an adapting model</button><strong id=count20></strong>
 <div id=lanes20><button>●<span>1</span></button><button>◆<span>2</span></button><button>▲<span>3</span></button></div>
+<p id=model25 hidden role=status></p>
 <div id=turns20></div>
-<div id=result20 aria-live=polite><strong id=reveal20></strong><div id=bars20></div><p id=explain20></p></div>
+<div id=result20 aria-live=polite><strong id=reveal20></strong><div id=bars20></div><p id=explain20></p><p id=review25 hidden></p></div>
+<style>#reader20 #model25{background:#1b3d45;border-left:3px solid #c7ff7b;border-radius:6px;padding:8px;color:#e3f8dc;font-size:14px}#reader20 #review25{font-size:13px;color:#c5e7ff}</style>
 <div id=rival21 hidden></div><button id=pass21 hidden>Pass to a friend · beat the model</button>
 <button id=again20>New match</button>
 </dialog>

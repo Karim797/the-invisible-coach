@@ -20,7 +20,33 @@ function forecast20(history,random=Math.random){
  const tied=weights.flatMap((v,i)=>max-v<1e-10?[i]:[]);
  return {pick:tied[Math.floor(random()*tied.length)],weights,context,samples}
 }
-if(typeof module!=='undefined')module.exports=forecast20;
+// The solo duel has a changing direction. Blend the original general-purpose
+// predictor with a recent-direction expert. Score experts on earlier turns only.
+function drift25(history){
+ const weights=[.35,.35,.35];
+ if(!history.length)return [1/3,1/3,1/3];
+ for(let i=1;i<history.length;i++){
+  weights[(history[i]-history[i-1]+3)%3]+=Math.pow(.45,history.length-1-i)
+ }
+ const total=weights.reduce((a,b)=>a+b);
+ return [0,1,2].map(i=>weights[(i-history.at(-1)+3)%3]/total)
+}
+function adaptive25(history,random=Math.random){
+ let advantage=0;
+ for(let i=1;i<history.length;i++){
+  const prefix=history.slice(0,i),actual=history[i];
+  advantage=.8*advantage+Math.log(drift25(prefix)[actual]/forecast20(prefix,()=>0).weights[actual])
+ }
+ const mixing=.15+.7/(1+Math.exp(-advantage));
+ const drift=drift25(history),base=forecast20(history,()=>0);
+ const weights=base.weights.map((w,i)=>(1-mixing)*w+mixing*drift[i]);
+ const max=Math.max(...weights),tied=weights.flatMap((w,i)=>max-w<1e-10?[i]:[]);
+ return {pick:tied[Math.floor(random()*tied.length)],weights,mixing}
+}
+if(typeof module!=='undefined'){
+ module.exports=forecast20;
+ module.exports.adaptive25=adaptive25;
+}
 if(typeof document!=='undefined')(()=>{
  const $=id=>document.getElementById(id),dlg=$('reader20'),keys=[...$('lanes20').children];
  let rows=[],pending=null,ready=false;
@@ -52,9 +78,10 @@ if(typeof document!=='undefined')(()=>{
   secret22='Direction reversed on move '+(flip+1)+'.';
   let lane=offset;
   for(let i=0;i<12;i++){
-   const forecast=forecast20(rows.map(r=>r.lane));
+   const prefix=rows.map(r=>r.lane),roll=Math.random();
+   const baseline=forecast20(prefix,()=>roll),forecast=adaptive25(prefix,()=>roll);
    if(i)lane=(lane+(i<flip?step:3-step))%3;
-   rows.push({lane,forecast,hit:forecast.pick===lane})
+   rows.push({lane,forecast,baseline,hit:forecast.pick===lane})
   }
   pass.hidden=false;pass.click();$('begin21').click();
   $('title20').textContent='Beat the model';
@@ -64,6 +91,7 @@ if(typeof document!=='undefined')(()=>{
  const pass=$('pass21'),strip=$('rival21');
  function reset21(){
   secret22='';solo.hidden=false;
+  $('model25').hidden=$('review25').hidden=true;
   rival=false;guesses=[];pass.hidden=strip.hidden=true;strip.replaceChildren();
   $('lanes20').hidden=$('result20').hidden=false
  }
@@ -90,6 +118,11 @@ if(typeof document!=='undefined')(()=>{
      const j=since.findIndex((r,i)=>i>0&&fn(r,i)&&fn(since[i-1],i-1));
      return j<0?'none':'turn '+(j+reversal23+1)
     };
+    const baseline=since.filter(r=>r.baseline.pick===r.lane).length;
+    const whole=rows.filter(r=>r.baseline.pick===r.lane).length;
+    $('model25').hidden=false;
+    $('model25').textContent='After reversal · adaptive '+b+'/'+since.length+' · original '+baseline+'/'+since.length+
+      '. Full match · '+model+'/12 vs '+whole+'/12.';
     const result=document.createElement('p');result.id='streak24';
     result.textContent='First two correct in a row after the change · You '+recovery((r,i)=>guesses[i+reversal23]===r.lane)+' / Model '+recovery(r=>r.hit);
     strip.append(result);
@@ -98,7 +131,7 @@ if(typeof document!=='undefined')(()=>{
     review.id='turn23';review.onclick=()=>show21(reversal23);
     strip.append(review)
    }
-   $('again20').hidden=false;keys.forEach(b=>b.disabled=true);
+   $('again20').hidden=false;keys.forEach(b=>b.disabled=true);$('lanes20').hidden=true;
    // Reveal the score first on short screens, keeping keyboard focus visible.
    $('title20').tabIndex=-1;
    $('title20').focus({preventScroll:true});
@@ -128,7 +161,17 @@ if(typeof document!=='undefined')(()=>{
   $('explain20').textContent='Your guess '+(guesses[i]+1)+' · Model guess '+(r.forecast.pick+1);
   const diff=Number(guesses[i]===r.lane)-Number(r.hit);
   $('explain20').textContent+=diff===1?' · Your point':diff===-1?' · Model point':' · Even';
-  $('bars20').replaceChildren();
+  const bars=$('bars20');bars.replaceChildren();
+  $('review25').hidden=!r.baseline;
+  if(r.baseline){
+   $('review25').textContent='Original model: lane '+(r.baseline.pick+1)+
+     ' · Recent-direction weight '+Math.round(100*r.forecast.mixing)+'%. Both predictions used prior moves only.';
+   r.forecast.weights.forEach((v,j)=>{
+    const node=document.createElement('div'),bar=document.createElement('i');
+    node.textContent='L'+(j+1)+' · '+Math.round(v*100)+'%';bar.style.width=(v*100)+'%';node.append(bar);
+    if(j===r.forecast.pick)node.dataset.chosen='yes';bars.append(node)
+   });
+  }
   [...$('turns20').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  }
  function move(lane){

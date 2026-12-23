@@ -29,6 +29,7 @@ with ExitStack() as stack:
     run('node','test_decks.cjs')
     run('node','test_coach.cjs')
     run('node','test_reader.cjs')
+    run('node','test_adaptive.cjs')
     serve(8010,'-m','http.server','8010','--bind','127.0.0.1')
     for case in ['test_guard','test_review','test_lab','test_race','test_cup','test_browser','ghost_check']:run(py,case+'.py')
     run(py,'journey.py')

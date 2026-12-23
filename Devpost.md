@@ -1,5 +1,9 @@
 # The Invisible Coach
 
+## Can you beat a model that adapts?
+
+In **Solo duel**, the predictor blends the existing Markov model with a recent-direction expert, reweighting them using completed turns only. After the reversal the result compares the adaptive model with the original model against the exact same sequence. Tap any completed turn to see the prediction weights and the original guess. Ordinary free-play and friend handoff still use the original model. See [the synthetic benchmark](Competition-Upgrade.md) for its gains and limitations.
+
 ## Who recovered first?
 
 Play Solo duel. After the reversal, the results show the first turn on which each side finished two correct guesses in a row. A player who scored less overall can still win this comparison. None means no such streak was completed.

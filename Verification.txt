@@ -34,3 +34,7 @@ Checking journey.py
 768 journey passed
 1366 journey passed
 Arena browser checks passed. Test physical devices separately.
+
+Competition candidate · 23 December 2026
+Complete local verify.py exit 0. See Competition-Upgrade.md for measured results and limits.
+Adaptive benchmark: 24 reversal layouts (288 predictions); after reversal 45/132 → 84/132 correct. Original free-play model unchanged. All regression browser modes passed.
