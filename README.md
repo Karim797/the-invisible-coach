@@ -1,5 +1,11 @@
 # The Invisible Coach
 
+## Play twelve moves with one button
+
+Open the prediction challenge and choose **One-button play**. A highlight scans the lanes every 0.9, 1.6 or 3 seconds. Tap the same large button or press Space whenever your lane lights up. The prediction stays locked. Stop scanning to return to direct picks.
+
+[Research and test scope](Field-Review.md)
+
 ## Counterfactual replay · one decision, a different trajectory
 
 In a completed ordinary free-play match, open **Rewind one decision · what if?**. Change one of the twelve moves, or explore all 24 alternatives. The predictor replays the downstream history using the original recorded random draws so the comparison is controlled. See which future guesses change and how many extra escapes are possible while keeping later player moves fixed. The actual score never changes.

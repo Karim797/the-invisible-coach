@@ -1,6 +1,6 @@
 # The Invisible Coach · live recording plan
 
-0:00–0:10  Open on the completed ordinary twelve-move match from the recording. “What if I changed just one decision?” Open Rewind one decision and Find best single edit; show actual vs hypothetical escapes and a later changed guess. The actual score is preserved and later player moves are fixed.
+0:00–0:10  Show one finger on Space. “Can I beat a prediction model with one button?” Capture the lane highlight moving, a selection and the immediate forecast reveal. Cut to the real match result, then show the rewind.
 
 0:10–0:18  Cut to the separately recorded twelve-move Solo duel; show the adaptive predictor’s reversal, actual score, and comparison with the original predictor.
 

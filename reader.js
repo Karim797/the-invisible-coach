@@ -84,6 +84,32 @@ if(typeof module!=='undefined'){
 if(typeof document!=='undefined')(()=>{
  const $=id=>document.getElementById(id),dlg=$('reader20'),keys=[...$('lanes20').children];
  let rows=[],pending=null,pendingRoll=0,ready=false;
+ // Scanning is an input adapter only. The predictor stays locked between selections.
+ let timer27=null,index27=0;
+ const pick=$('pick27'),scan=$('scan27'),speed=$('speed27');
+ function highlight27(){
+  keys.forEach((key,i)=>key.classList.toggle('scanning27',i===index27));
+  pick.textContent='Select lane '+(index27+1)+' · tap or Space'
+ }
+ function stop27(){
+  clearInterval(timer27);timer27=null;
+  keys.forEach(key=>key.classList.remove('scanning27'));
+  scan.setAttribute('aria-pressed','false');scan.textContent='One-button play';pick.hidden=true
+ }
+ function begin27(){
+  stop27();
+  if(!dlg.open||document.hidden||!ready||rival||!pending)return;
+  index27=0;scan.setAttribute('aria-pressed','true');scan.textContent='Stop scanning';
+  pick.hidden=false;highlight27();pick.focus();
+  timer27=setInterval(()=>{index27=(index27+1)%3;highlight27()},Number(speed.value))
+ }
+ scan.onclick=()=>timer27===null?begin27():stop27();
+ speed.onchange=()=>{if(timer27!==null)begin27()};
+ pick.onclick=()=>{if(timer27!==null)move(index27)};
+ pick.onkeydown=e=>{
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)pick.click()}
+ };
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop27()});
  function lock(){
   pendingRoll=Math.random();
   pending=forecast20(rows.map(r=>r.lane),()=>pendingRoll);
@@ -125,6 +151,7 @@ if(typeof document!=='undefined')(()=>{
  let rival=false,guesses=[];
  const pass=$('pass21'),strip=$('rival21');
  function reset21(){
+  stop27();$('access27').hidden=false;
   secret22='';solo.hidden=false;
   $('model25').hidden=$('review25').hidden=true;
   $('rewrite26').hidden=true;$('rewrite26').open=false;
@@ -177,6 +204,7 @@ if(typeof document!=='undefined')(()=>{
  pass.onclick=()=>{
   if(rows.length!==12||rival)return;
   $('rewrite26').hidden=true;$('rewrite26').open=false;
+  stop27();$('access27').hidden=true;
   solo.hidden=true;rival=true;ready=false;guesses=[];pending=null;
   pass.hidden=$('again20').hidden=$('result20').hidden=$('lanes20').hidden=true;
   $('turns20').replaceChildren();$('count20').textContent='';$('lock20').textContent='PRIVATE HANDOFF';
@@ -229,6 +257,7 @@ if(typeof document!=='undefined')(()=>{
   b.setAttribute('aria-label','Turn '+(i+1)+(hit?' caught':' escaped'));b.onclick=()=>paint(i);
   $('turns20').append(b);paint(i);
   if(rows.length===12){
+   stop27();$('access27').hidden=true;
    pass.hidden=false;
    $('lock20').textContent='FINAL / SELECT ANY TURN';
    $('title20').textContent=score>=8?'You slipped through.':'The model caught you.';

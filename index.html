@@ -80,6 +80,18 @@
 <div id=top20><small id=lock20></small><button id=leave20 aria-label="Exit challenge">×</button></div>
 <h2 id=title20></h2><p id=rule20></p><button id=solo22>Solo duel · beat an adapting model</button><strong id=count20></strong>
 <div id=lanes20><button>●<span>1</span></button><button>◆<span>2</span></button><button>▲<span>3</span></button></div>
+<div id="access27">
+<button id="scan27" aria-pressed="false">One-button play</button>
+<label>Scan speed <select id="speed27"><option value="900">0.9 s</option><option value="1600" selected>1.6 s</option><option value="3000">3 s</option></select></label>
+<button id="pick27" hidden></button>
+</div>
+<style>
+#reader20 #access27{margin:6px 0;font-size:14px;color:#d4e6ff}
+#reader20 #access27 select{background:#15263d;color:white;font:inherit;padding:6px}
+#reader20 #pick27{width:100%;margin-top:6px;color:#132343;background:#cffd86;font-weight:bold}
+#reader20 #lanes20 button.scanning27{outline:3px solid #d7ff90;outline-offset:2px;box-shadow:inset 0 0 0 3px #122443}
+#reader20 #access27 [hidden],#reader20 #access27[hidden]{display:none}
+</style>
 <p id=model25 hidden role=status></p>
 <div id=turns20></div>
 <div id=result20 aria-live=polite><strong id=reveal20></strong><div id=bars20></div><p id=explain20></p><p id=review25 hidden></p></div>

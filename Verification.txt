@@ -40,3 +40,5 @@ Complete local verify.py exit 0. See Competition-Upgrade.md for measured results
 Adaptive benchmark: 24 reversal layouts (288 predictions); after reversal 45/132 → 84/132 correct. Original free-play model unchanged. All regression browser modes passed.
 
 RC26 · 23 December 2026: verify.py exit 0; 7,200 hypothetical edits across 300 synthetic matches; score isolation and all three browser widths passed. No human study. Details in Advanced-Upgrade.md.
+
+RC27 · 23 December 2026 · verify.py exit 0. Chromium 158 widths 360, 768, 1366. Single-button scanning, held-key suppression, match completion and clean restart passed. See Field-Review.md for limitations.
