@@ -43,15 +43,50 @@ function adaptive25(history,random=Math.random){
  const max=Math.max(...weights),tied=weights.flatMap((w,i)=>max-w<1e-10?[i]:[]);
  return {pick:tied[Math.floor(random()*tied.length)],weights,mixing}
 }
+// Replay every prediction against a changed prefix using the original tie draws.
+// The edited game never modifies a stored score or active match.
+function replay26(lanes,rolls){
+ if(!Array.isArray(lanes)||!Array.isArray(rolls)||lanes.length!==rolls.length||lanes.length!==12||
+    lanes.some(v=>!Number.isInteger(v)||v<0||v>2)||rolls.some(v=>!Number.isFinite(v)||v<0||v>=1))
+  throw new Error('A complete twelve-turn recorded match is required');
+ return lanes.map((lane,i)=>{
+  const forecast=forecast20(lanes.slice(0,i),()=>rolls[i]);
+  return {lane,pick:forecast.pick,escaped:lane!==forecast.pick}
+ })
+}
+const escapes26=rows=>rows.filter(r=>r.escaped).length;
+function counterfactual26(lanes,rolls,turn,lane){
+ if(!Number.isInteger(turn)||turn<0||turn>=12||!Number.isInteger(lane)||lane<0||lane>2)
+  throw new Error('Invalid edit');
+ const original=replay26(lanes,rolls),edited=lanes.slice();
+ edited[turn]=lane;
+ const branch=replay26(edited,rolls);
+ const changed=branch.flatMap((r,i)=>i>turn&&r.pick!==original[i].pick?[i]:[]);
+ return {turn,lane,original,branch,originalEscapes:escapes26(original),branchEscapes:escapes26(branch),changed}
+}
+function bestEdit26(lanes,rolls){
+ let best=null;
+ for(let turn=0;turn<lanes.length;turn++)for(let lane=0;lane<3;lane++){
+  if(lane===lanes[turn])continue;
+  const c=counterfactual26(lanes,rolls,turn,lane);
+  if(!best||c.branchEscapes>best.branchEscapes||
+    c.branchEscapes===best.branchEscapes&&c.changed.length<best.changed.length)best=c
+ }
+ return best
+}
 if(typeof module!=='undefined'){
  module.exports=forecast20;
+ module.exports.replay26=replay26;
+ module.exports.counterfactual26=counterfactual26;
+ module.exports.bestEdit26=bestEdit26;
  module.exports.adaptive25=adaptive25;
 }
 if(typeof document!=='undefined')(()=>{
  const $=id=>document.getElementById(id),dlg=$('reader20'),keys=[...$('lanes20').children];
- let rows=[],pending=null,ready=false;
+ let rows=[],pending=null,pendingRoll=0,ready=false;
  function lock(){
-  pending=forecast20(rows.map(r=>r.lane));
+  pendingRoll=Math.random();
+  pending=forecast20(rows.map(r=>r.lane),()=>pendingRoll);
   $('lock20').textContent='LOCKED  /  '+String(rows.length+1).padStart(2,'0')+' OF 12';
   ready=true
  }
@@ -92,6 +127,7 @@ if(typeof document!=='undefined')(()=>{
  function reset21(){
   secret22='';solo.hidden=false;
   $('model25').hidden=$('review25').hidden=true;
+  $('rewrite26').hidden=true;$('rewrite26').open=false;
   rival=false;guesses=[];pass.hidden=strip.hidden=true;strip.replaceChildren();
   $('lanes20').hidden=$('result20').hidden=false
  }
@@ -140,6 +176,7 @@ if(typeof document!=='undefined')(()=>{
  }
  pass.onclick=()=>{
   if(rows.length!==12||rival)return;
+  $('rewrite26').hidden=true;$('rewrite26').open=false;
   solo.hidden=true;rival=true;ready=false;guesses=[];pending=null;
   pass.hidden=$('again20').hidden=$('result20').hidden=$('lanes20').hidden=true;
   $('turns20').replaceChildren();$('count20').textContent='';$('lock20').textContent='PRIVATE HANDOFF';
@@ -185,7 +222,7 @@ if(typeof document!=='undefined')(()=>{
   if(!ready||!dlg.open||!pending||document.hidden)return;
   ready=false;solo.hidden=true;
   const hit=pending.pick===lane;
-  rows.push({lane,hit,forecast:pending});pending=null;
+  rows.push({lane,hit,forecast:pending,roll:pendingRoll});pending=null;
   const i=rows.length-1,score=rows.filter(r=>!r.hit).length;
   $('count20').textContent=score+' escapes · '+(rows.length-score)+' caught';
   const b=document.createElement('button');b.textContent=String(i+1);b.className=hit?'caught':'pass';
@@ -196,9 +233,41 @@ if(typeof document!=='undefined')(()=>{
    $('lock20').textContent='FINAL / SELECT ANY TURN';
    $('title20').textContent=score>=8?'You slipped through.':'The model caught you.';
    $('rule20').textContent='Replay a turn to see the prediction made before your move.';
-   keys.forEach(k=>k.disabled=true);$('again20').hidden=false;$('again20').focus();return
+   keys.forEach(k=>k.disabled=true);$('again20').hidden=false;setupRewrite26();$('again20').focus();return
   }
   lock()
+ }
+ function setupRewrite26(){
+  const panel=$('rewrite26'),turn=$('editTurn26'),lane=$('editLane26');
+  panel.hidden=false;panel.open=false;
+  const lanes=rows.map(r=>r.lane),rolls=rows.map(r=>r.roll);
+  turn.replaceChildren();
+  lanes.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Turn '+(i+1)+' · lane '+(v+1);turn.append(o)});
+  function render(){
+   const c=counterfactual26(lanes,rolls,+turn.value,+lane.value),diff=c.branchEscapes-c.originalEscapes;
+   $('editScore26').textContent=c.originalEscapes+'/12 actual escapes → '+c.branchEscapes+'/12 hypothetical ('+(diff>=0?'+':'')+diff+')';
+   $('editEffect26').textContent=c.changed.length?c.changed.length+' later model guesses change. First at turn '+(c.changed[0]+1)+'.':'No later model guess changes.';
+   const graph=$('editTrace26');graph.replaceChildren();
+   for(let i=0;i<12;i++){
+    const box=document.createElement('div'),a=c.original[i],b=c.branch[i];
+    box.dataset.edited=String(i===c.turn);box.dataset.changed=String(c.changed.includes(i));
+    box.dataset.turn=String(i+1);
+    box.textContent=(i+1)+': L'+(a.pick+1)+' → L'+(b.pick+1)+' · '+(a.escaped?'escape':'caught')+' → '+(b.escaped?'escape':'caught');
+    graph.append(box)
+   }
+  }
+  function options(){
+   lane.replaceChildren();
+   for(let i=0;i<3;i++)if(i!==lanes[+turn.value]){
+    const o=document.createElement('option');o.value=i;o.textContent='Lane '+(i+1);lane.append(o)
+   }
+  }
+  turn.onchange=()=>{options();render()};lane.onchange=render;
+  $('bestEdit26').onclick=()=>{
+   const best=bestEdit26(lanes,rolls);
+   turn.value=best.turn;options();lane.value=best.lane;render();
+  };
+  $('bestEdit26').click()
  }
  function start(){
   reset21();
@@ -210,7 +279,7 @@ if(typeof document!=='undefined')(()=>{
   keys.forEach(k=>k.disabled=false);lock();keys[0].focus({preventScroll:true})
  }
  keys.forEach((key,i)=>key.onclick=()=>move(i));
- dlg.onkeydown=e=>{e.stopPropagation();if(e.repeat){e.preventDefault();return}
+ dlg.onkeydown=e=>{e.stopPropagation();if(e.target.matches('select,input'))return;if(e.repeat){e.preventDefault();return}
  if(/^[123]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();move(+e.key-1)}};
  $('open20').onclick=()=>{if(!active){dlg.showModal();start()}};
  $('again20').onclick=start;$('leave20').onclick=()=>dlg.close();

@@ -1,8 +1,8 @@
 # The Invisible Coach · live recording plan
 
-0:00–0:10  Open on the completed Solo duel result from the actual recording. “The pattern reversed. Did I adapt faster than the machine?” Show human vs model, adaptive vs original after the reversal, and tap Review the reversal.
+0:00–0:10  Open on the completed ordinary twelve-move match from the recording. “What if I changed just one decision?” Open Rewind one decision and Find best single edit; show actual vs hypothetical escapes and a later changed guess. The actual score is preserved and later player moves are fixed.
 
-0:10–0:18  Cut back to the recorded twelve-move duel; show a prediction, reveal, and changed direction. Use the actual score. The model is not given the flip time.
+0:10–0:18  Cut to the separately recorded twelve-move Solo duel; show the adaptive predictor’s reversal, actual score, and comparison with the original predictor.
 
 0:18–1:03  Play a solo round. After six correct hits look for SHIFT. Select the displayed symbol once on a SHIFT cue.
 

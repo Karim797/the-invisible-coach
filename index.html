@@ -84,7 +84,26 @@
 <div id=turns20></div>
 <div id=result20 aria-live=polite><strong id=reveal20></strong><div id=bars20></div><p id=explain20></p><p id=review25 hidden></p></div>
 <style>#reader20 #model25{background:#1b3d45;border-left:3px solid #c7ff7b;border-radius:6px;padding:8px;color:#e3f8dc;font-size:14px}#reader20 #review25{font-size:13px;color:#c5e7ff}</style>
-<div id=rival21 hidden></div><button id=pass21 hidden>Pass to a friend · beat the model</button>
+<div id=rival21 hidden></div><details id="rewrite26" hidden><summary>Rewind one decision · what if?</summary>
+ <p>Change one completed move. Replay all later model predictions with the same recorded random draws. Your actual score stays frozen.</p>
+ <div id="editControls26"><label>Original turn<select id="editTurn26"></select></label><label>Alternative lane<select id="editLane26"></select></label></div>
+ <button id="bestEdit26">Find best single edit (24 alternatives)</button>
+ <strong id="editScore26" role="status"></strong><p id="editEffect26"></p>
+ <div id="editTrace26"></div><small>Trace compares actual vs hypothetical model guesses and outcomes. Later player moves are held fixed.</small>
+</details>
+<style>
+#reader20 #rewrite26{padding:11px;border:1px solid #6e72b9;border-radius:10px;background:#15263d;margin:10px 0}
+#rewrite26 summary{cursor:pointer;color:#d4ff9d;font-weight:bold;padding:4px}
+#editControls26{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#editControls26 label{font:12px system-ui;color:#c3dbf7;min-width:0}
+#editControls26 select{width:100%;font:14px system-ui;background:#273b5a;color:white;border:1px solid #7d91bf;border-radius:5px;padding:8px 2px}
+#reader20 #bestEdit26{width:100%;background:#caff86;color:#142435;margin:8px 0}
+#editScore26{display:block;color:#dfefa6;margin:8px 0;font-size:17px}
+#editTrace26{display:grid;grid-template-columns:1fr;gap:4px}
+#editTrace26 div{font:13px/1.4 system-ui;background:#233652;padding:5px;color:#dbeaff;border-radius:4px}
+#editTrace26 div[data-edited=true]{border:1px solid #caff86}
+#editTrace26 div[data-changed=true]{border-left:3px solid #f3a1ed}
+</style><button id=pass21 hidden>Pass to a friend · beat the model</button>
 <button id=again20>New match</button>
 </dialog>
 <dialog id=lab aria-labelledby=labCue><small id=labStep></small><h2 id=labCue aria-live=polite></h2><p id=labWhy></p><div id=cycle>● → ◆ → ▲ → ●</div>

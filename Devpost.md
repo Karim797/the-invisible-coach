@@ -1,5 +1,11 @@
 # The Invisible Coach
 
+## Counterfactual replay · one decision, a different trajectory
+
+In a completed ordinary free-play match, open **Rewind one decision · what if?**. Change one of the twelve moves, or explore all 24 alternatives. The predictor replays the downstream history using the original recorded random draws so the comparison is controlled. See which future guesses change and how many extra escapes are possible while keeping later player moves fixed. The actual score never changes.
+
+[RC26 measurements, tests and limitations](Advanced-Upgrade.md).
+
 ## Can you beat a model that adapts?
 
 In **Solo duel**, the predictor blends the existing Markov model with a recent-direction expert, reweighting them using completed turns only. After the reversal the result compares the adaptive model with the original model against the exact same sequence. Tap any completed turn to see the prediction weights and the original guess. Ordinary free-play and friend handoff still use the original model. See [the synthetic benchmark](Competition-Upgrade.md) for its gains and limitations.
